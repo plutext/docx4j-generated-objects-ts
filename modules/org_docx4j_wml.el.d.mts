@@ -94,8 +94,8 @@ export function dayLong(value: M.R.DayLong): M.TypedNamedValue<M.R.DayLong>;
 export function dayShort(value: M.R.DayShort): M.TypedNamedValue<M.R.DayShort>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}ddList. */
 export function ddList(value: M.CTFFDDList): M.TypedNamedValue<M.CTFFDDList>;
-/** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}del. */
-export function del(value: M.RunDel): M.TypedNamedValue<M.RunDel>;
+/** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}del (2 types by scope: TYPE_NAME is left to the caller; see the scoped create* wrappers). */
+export function del(value: M.RunDel | M.CTMathRunTrackChange): M.TypedNamedValue<M.RunDel | M.CTMathRunTrackChange>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}delInstrText. */
 export function delInstrText(value: M.Text): M.TypedNamedValue<M.Text>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}delText. */
@@ -186,8 +186,8 @@ export function iCs(value: M.BooleanDefaultTrue): M.TypedNamedValue<M.BooleanDef
 export function id(value: M.Id): M.TypedNamedValue<M.Id>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}imprint. */
 export function imprint(value: M.BooleanDefaultTrue): M.TypedNamedValue<M.BooleanDefaultTrue>;
-/** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins. */
-export function ins(value: M.RunIns): M.TypedNamedValue<M.RunIns>;
+/** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins (2 types by scope: TYPE_NAME is left to the caller; see the scoped create* wrappers). */
+export function ins(value: M.RunIns | M.CTMathRunTrackChange): M.TypedNamedValue<M.RunIns | M.CTMathRunTrackChange>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}instrText. */
 export function instrText(value: M.Text): M.TypedNamedValue<M.Text>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}jc. */

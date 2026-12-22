@@ -840,7 +840,7 @@ export interface CTMailMergeSourceType {
 
 export interface CTMarkup {
   TYPE_NAME?: 'org_docx4j_wml.CTMarkup' | 'org_docx4j_wml.CTBookmark' | 'org_docx4j_wml.CTBookmarkRange' | 'org_docx4j_wml.CTCellMergeTrackChange' | 'org_docx4j_wml.CTMarkupRange' | 'org_docx4j_wml.CTMathRunTrackChange' | 'org_docx4j_wml.CTMoveBookmark' | 'org_docx4j_wml.CTMoveFromRangeEnd' | 'org_docx4j_wml.CTMoveToRangeEnd' | 'org_docx4j_wml.CTPPrChange' | 'org_docx4j_wml.CTRPrChange' | 'org_docx4j_wml.CTSectPrChange' | 'org_docx4j_wml.CTTblGridChange' | 'org_docx4j_wml.CTTblPrChange' | 'org_docx4j_wml.CTTblPrExChange' | 'org_docx4j_wml.CTTcPrChange' | 'org_docx4j_wml.CTTrPrChange' | 'org_docx4j_wml.CTTrackChange' | 'org_docx4j_wml.CTTrackChangeNumbering' | 'org_docx4j_wml.CTTrackChangeRange' | 'org_docx4j_wml.Comments.Comment' | 'org_docx4j_wml.ParaRPrChange' | 'org_docx4j_wml.RunDel' | 'org_docx4j_wml.RunIns' | 'org_docx4j_wml.RunTrackChange';
-  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTParaRPrOriginal | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTblPrEx | CTTxbxContent | Comments | Comments.Comment | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Dep_org_docx4j_math.CTR | FldChar | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPr | PPrBase.NumPr | ParaRPr | RPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | SectPr | Tbl | TblGrid | TblPr | Tc | TcPr | TcPrInner | Tr | TrPr;
+  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTMathRunTrackChange | CTParaRPrOriginal | CTRPrChange | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTblPrEx | CTTxbxContent | Comments | Comments.Comment | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Dep_org_docx4j_math.CTR | FldChar | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPr | PPrBase.NumPr | ParaRPr | RPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | SectPr | Tbl | TblGrid | TblPr | Tc | TcPr | TcPrInner | Tr | TrPr;
   id: number;
 }
 
@@ -852,8 +852,8 @@ export interface CTMarkupRange extends CTMarkup {
 
 export interface CTMathRunTrackChange extends CTTrackChange {
   TYPE_NAME?: 'org_docx4j_wml.CTMathRunTrackChange';
-  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTParaRPrOriginal | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTxbxContent | Comments.Comment | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Dep_org_docx4j_math.CTR | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPrBase.NumPr | ParaRPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | Tbl | Tc | TcPr | TcPrInner | Tr | TrPr;
-  rest?: (TypedNamedValue<Dep_org_docx4j_math.CTRPR> | TypedNamedValue<RPr> | TypedNamedValue<Br> | TypedNamedValue<Text> | TypedNamedValue<DelText> | TypedNamedValue<R.NoBreakHyphen> | TypedNamedValue<R.SoftHyphen> | TypedNamedValue<R.DayShort> | TypedNamedValue<R.MonthShort> | TypedNamedValue<R.YearShort> | TypedNamedValue<R.DayLong> | TypedNamedValue<R.MonthLong> | TypedNamedValue<R.YearLong> | TypedNamedValue<R.AnnotationRef> | TypedNamedValue<R.FootnoteRef> | TypedNamedValue<R.EndnoteRef> | TypedNamedValue<R.Separator> | TypedNamedValue<R.ContinuationSeparator> | TypedNamedValue<R.Sym> | TypedNamedValue<Dep_org_docx4j_w15symex.CTSymEx> | TypedNamedValue<R.PgNum> | TypedNamedValue<R.Cr> | TypedNamedValue<R.Tab> | TypedNamedValue<CTObject> | TypedNamedValue<Pict> | TypedNamedValue<FldChar> | TypedNamedValue<CTRuby> | TypedNamedValue<CTFtnEdnRef> | TypedNamedValue<R.CommentReference> | TypedNamedValue<Drawing> | TypedNamedValue<R.Ptab> | TypedNamedValue<R.LastRenderedPageBreak> | TypedNamedValue<Dep_org_docx4j_mce.AlternateContent> | TypedNamedValue<Dep_org_docx4j_math.CTText>)[];
+  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTMathRunTrackChange | CTParaRPrOriginal | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTxbxContent | Comments.Comment | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Dep_org_docx4j_math.CTR | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPrBase.NumPr | ParaRPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | Tbl | Tc | TcPr | TcPrInner | Tr | TrPr;
+  rest?: (TypedNamedValue<Dep_org_docx4j_math.CTRPR> | TypedNamedValue<RPr> | TypedNamedValue<Br> | TypedNamedValue<Text> | TypedNamedValue<DelText> | TypedNamedValue<R.NoBreakHyphen> | TypedNamedValue<R.SoftHyphen> | TypedNamedValue<R.DayShort> | TypedNamedValue<R.MonthShort> | TypedNamedValue<R.YearShort> | TypedNamedValue<R.DayLong> | TypedNamedValue<R.MonthLong> | TypedNamedValue<R.YearLong> | TypedNamedValue<R.AnnotationRef> | TypedNamedValue<R.FootnoteRef> | TypedNamedValue<R.EndnoteRef> | TypedNamedValue<R.Separator> | TypedNamedValue<R.ContinuationSeparator> | TypedNamedValue<R.Sym> | TypedNamedValue<Dep_org_docx4j_w15symex.CTSymEx> | TypedNamedValue<R.PgNum> | TypedNamedValue<R.Cr> | TypedNamedValue<R.Tab> | TypedNamedValue<CTObject> | TypedNamedValue<Pict> | TypedNamedValue<FldChar> | TypedNamedValue<CTRuby> | TypedNamedValue<CTFtnEdnRef> | TypedNamedValue<R.CommentReference> | TypedNamedValue<Drawing> | TypedNamedValue<R.Ptab> | TypedNamedValue<R.LastRenderedPageBreak> | TypedNamedValue<Dep_org_docx4j_mce.AlternateContent> | TypedNamedValue<Dep_org_docx4j_math.CTText> | TypedNamedValue<CTMathRunTrackChange>)[];
 }
 
 export interface CTMoveBookmark extends CTBookmark {
@@ -948,7 +948,7 @@ export interface CTParaRPrOriginal {
   del?: CTTrackChange;
   moveFrom?: CTTrackChange;
   moveTo?: CTTrackChange;
-  egrPrBase?: (TypedNamedValue<RStyle> | TypedNamedValue<RFonts> | TypedNamedValue<BooleanDefaultTrue> | TypedNamedValue<Color> | TypedNamedValue<CTSignedTwipsMeasure> | TypedNamedValue<CTTextScale> | TypedNamedValue<HpsMeasure> | TypedNamedValue<CTSignedHpsMeasure> | TypedNamedValue<Highlight> | TypedNamedValue<U> | TypedNamedValue<CTTextEffect> | TypedNamedValue<CTBorder> | TypedNamedValue<CTShd> | TypedNamedValue<CTFitText> | TypedNamedValue<CTVerticalAlignRun> | TypedNamedValue<CTEm> | TypedNamedValue<CTLanguage> | TypedNamedValue<CTEastAsianLayout> | TypedNamedValue<Dep_org_docx4j_w14.CTGlow> | TypedNamedValue<Dep_org_docx4j_w14.CTShadow> | TypedNamedValue<Dep_org_docx4j_w14.CTReflection> | TypedNamedValue<Dep_org_docx4j_w14.CTTextOutlineEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTFillTextEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTScene3D> | TypedNamedValue<Dep_org_docx4j_w14.CTProps3D> | TypedNamedValue<Dep_org_docx4j_w14.CTLigatures> | TypedNamedValue<Dep_org_docx4j_w14.CTNumForm> | TypedNamedValue<Dep_org_docx4j_w14.CTNumSpacing> | TypedNamedValue<Dep_org_docx4j_w14.CTStylisticSets> | TypedNamedValue<Dep_org_docx4j_w14.CTOnOff>)[];
+  egrPrBase?: (TypedNamedValue<RStyle> | TypedNamedValue<Dep_org_docx4j_mce.AlternateContent> | TypedNamedValue<RFonts> | TypedNamedValue<BooleanDefaultTrue> | TypedNamedValue<Color> | TypedNamedValue<CTSignedTwipsMeasure> | TypedNamedValue<CTTextScale> | TypedNamedValue<HpsMeasure> | TypedNamedValue<CTSignedHpsMeasure> | TypedNamedValue<Highlight> | TypedNamedValue<U> | TypedNamedValue<CTTextEffect> | TypedNamedValue<CTBorder> | TypedNamedValue<CTShd> | TypedNamedValue<CTFitText> | TypedNamedValue<CTVerticalAlignRun> | TypedNamedValue<CTEm> | TypedNamedValue<CTLanguage> | TypedNamedValue<CTEastAsianLayout> | TypedNamedValue<Dep_org_docx4j_w14.CTGlow> | TypedNamedValue<Dep_org_docx4j_w14.CTShadow> | TypedNamedValue<Dep_org_docx4j_w14.CTReflection> | TypedNamedValue<Dep_org_docx4j_w14.CTTextOutlineEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTFillTextEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTScene3D> | TypedNamedValue<Dep_org_docx4j_w14.CTProps3D> | TypedNamedValue<Dep_org_docx4j_w14.CTLigatures> | TypedNamedValue<Dep_org_docx4j_w14.CTNumForm> | TypedNamedValue<Dep_org_docx4j_w14.CTNumSpacing> | TypedNamedValue<Dep_org_docx4j_w14.CTStylisticSets> | TypedNamedValue<Dep_org_docx4j_w14.CTOnOff>)[];
 }
 
 export interface CTPerm {
@@ -985,8 +985,9 @@ export interface CTProof {
 
 export interface CTRPrChange extends CTTrackChange {
   TYPE_NAME?: 'org_docx4j_wml.CTRPrChange';
-  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTParaRPrOriginal | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTxbxContent | Comments.Comment | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPrBase.NumPr | ParaRPr | RPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | Tbl | Tc | TcPr | TcPrInner | Tr | TrPr;
+  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTParaRPrOriginal | CTRPrChange | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTxbxContent | Comments.Comment | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPrBase.NumPr | ParaRPr | RPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | Tbl | Tc | TcPr | TcPrInner | Tr | TrPr;
   rPr: CTRPrChange.RPr;
+  del?: CTRPrChange;
 }
 
 export interface CTRPrDefault {
@@ -1539,7 +1540,7 @@ export interface CTTrPrChange extends CTTrackChange {
 
 export interface CTTrackChange extends CTMarkup {
   TYPE_NAME?: 'org_docx4j_wml.CTTrackChange' | 'org_docx4j_wml.CTCellMergeTrackChange' | 'org_docx4j_wml.CTMathRunTrackChange' | 'org_docx4j_wml.CTPPrChange' | 'org_docx4j_wml.CTRPrChange' | 'org_docx4j_wml.CTSectPrChange' | 'org_docx4j_wml.CTTblPrChange' | 'org_docx4j_wml.CTTblPrExChange' | 'org_docx4j_wml.CTTcPrChange' | 'org_docx4j_wml.CTTrPrChange' | 'org_docx4j_wml.CTTrackChangeNumbering' | 'org_docx4j_wml.CTTrackChangeRange' | 'org_docx4j_wml.Comments.Comment' | 'org_docx4j_wml.ParaRPrChange' | 'org_docx4j_wml.RunDel' | 'org_docx4j_wml.RunIns' | 'org_docx4j_wml.RunTrackChange';
-  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTParaRPrOriginal | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTblPrEx | CTTxbxContent | Comments | Comments.Comment | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Dep_org_docx4j_math.CTR | FldChar | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPr | PPrBase.NumPr | ParaRPr | RPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | SectPr | Tbl | TblPr | Tc | TcPr | TcPrInner | Tr | TrPr;
+  readonly PARENT?: Body | CTCustomXmlBlock | CTCustomXmlCell | CTCustomXmlRow | CTCustomXmlRun | CTFtnEdn | CTMathRunTrackChange | CTParaRPrOriginal | CTRPrChange | CTRubyContent | CTSdtContentCell | CTSdtContentRow | CTSdtContentRun | CTSimpleField | CTSmartTagRun | CTTblPrEx | CTTxbxContent | Comments | Comments.Comment | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTOMath | Dep_org_docx4j_math.CTOMathArg | Dep_org_docx4j_math.CTR | FldChar | Ftr | Hdr | P | P.Bdo | P.Dir | P.Hyperlink | PPr | PPrBase.NumPr | ParaRPr | RPr | RunDel | RunIns | RunTrackChange | SdtContentBlock | SectPr | Tbl | TblPr | Tc | TcPr | TcPrInner | Tr | TrPr;
   dateUtc?: XmlCalendar;
   author: string;
   date?: XmlCalendar;
@@ -1926,6 +1927,7 @@ export interface ParaRPr {
   moveFrom?: CTTrackChange;
   moveTo?: CTTrackChange;
   rStyle?: RStyle;
+  alternateContent?: Dep_org_docx4j_mce.AlternateContent;
   rFonts?: RFonts;
   b?: BooleanDefaultTrue;
   bCs?: BooleanDefaultTrue;
@@ -2027,6 +2029,7 @@ export interface RPr {
   TYPE_NAME?: 'org_docx4j_wml.RPr';
   readonly PARENT?: CTMathRunTrackChange | CTRPrDefault | CTSdtEndPr | CTTblStylePr | Dep_org_docx4j_math.CTCtrlPr | Dep_org_docx4j_math.CTR | DocDefaults.RPrDefault | Lvl | R | SdtPr | Style;
   rStyle?: RStyle;
+  alternateContent?: Dep_org_docx4j_mce.AlternateContent;
   rFonts?: RFonts;
   b?: BooleanDefaultTrue;
   bCs?: BooleanDefaultTrue;
@@ -2315,8 +2318,10 @@ export interface TcMar {
   readonly PARENT?: TcPr | TcPrInner;
   top?: TblWidth;
   left?: TblWidth;
+  start?: TblWidth;
   bottom?: TblWidth;
   right?: TblWidth;
+  end?: TblWidth;
 }
 
 export interface TcPr extends TcPrInner {
@@ -2835,7 +2840,7 @@ export namespace CTRPrChange {
   export interface RPr {
     TYPE_NAME?: 'org_docx4j_wml.CTRPrChange.RPr';
     readonly PARENT?: CTRPrChange;
-    egrPrBase?: (TypedNamedValue<RStyle> | TypedNamedValue<RFonts> | TypedNamedValue<BooleanDefaultTrue> | TypedNamedValue<Color> | TypedNamedValue<CTSignedTwipsMeasure> | TypedNamedValue<CTTextScale> | TypedNamedValue<HpsMeasure> | TypedNamedValue<CTSignedHpsMeasure> | TypedNamedValue<Highlight> | TypedNamedValue<U> | TypedNamedValue<CTTextEffect> | TypedNamedValue<CTBorder> | TypedNamedValue<CTShd> | TypedNamedValue<CTFitText> | TypedNamedValue<CTVerticalAlignRun> | TypedNamedValue<CTEm> | TypedNamedValue<CTLanguage> | TypedNamedValue<CTEastAsianLayout> | TypedNamedValue<Dep_org_docx4j_w14.CTGlow> | TypedNamedValue<Dep_org_docx4j_w14.CTShadow> | TypedNamedValue<Dep_org_docx4j_w14.CTReflection> | TypedNamedValue<Dep_org_docx4j_w14.CTTextOutlineEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTFillTextEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTScene3D> | TypedNamedValue<Dep_org_docx4j_w14.CTProps3D> | TypedNamedValue<Dep_org_docx4j_w14.CTLigatures> | TypedNamedValue<Dep_org_docx4j_w14.CTNumForm> | TypedNamedValue<Dep_org_docx4j_w14.CTNumSpacing> | TypedNamedValue<Dep_org_docx4j_w14.CTStylisticSets> | TypedNamedValue<Dep_org_docx4j_w14.CTOnOff>)[];
+    egrPrBase?: (TypedNamedValue<RStyle> | TypedNamedValue<Dep_org_docx4j_mce.AlternateContent> | TypedNamedValue<RFonts> | TypedNamedValue<BooleanDefaultTrue> | TypedNamedValue<Color> | TypedNamedValue<CTSignedTwipsMeasure> | TypedNamedValue<CTTextScale> | TypedNamedValue<HpsMeasure> | TypedNamedValue<CTSignedHpsMeasure> | TypedNamedValue<Highlight> | TypedNamedValue<U> | TypedNamedValue<CTTextEffect> | TypedNamedValue<CTBorder> | TypedNamedValue<CTShd> | TypedNamedValue<CTFitText> | TypedNamedValue<CTVerticalAlignRun> | TypedNamedValue<CTEm> | TypedNamedValue<CTLanguage> | TypedNamedValue<CTEastAsianLayout> | TypedNamedValue<Dep_org_docx4j_w14.CTGlow> | TypedNamedValue<Dep_org_docx4j_w14.CTShadow> | TypedNamedValue<Dep_org_docx4j_w14.CTReflection> | TypedNamedValue<Dep_org_docx4j_w14.CTTextOutlineEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTFillTextEffect> | TypedNamedValue<Dep_org_docx4j_w14.CTScene3D> | TypedNamedValue<Dep_org_docx4j_w14.CTProps3D> | TypedNamedValue<Dep_org_docx4j_w14.CTLigatures> | TypedNamedValue<Dep_org_docx4j_w14.CTNumForm> | TypedNamedValue<Dep_org_docx4j_w14.CTNumSpacing> | TypedNamedValue<Dep_org_docx4j_w14.CTStylisticSets> | TypedNamedValue<Dep_org_docx4j_w14.CTOnOff>)[];
   }
 
   export namespace RPr {
@@ -4427,6 +4432,8 @@ export namespace CTMathRunTrackChange {
 
   export type DayShortElement = TypedNamedValue<R.DayShort>;
 
+  export type DelElement = TypedNamedValue<CTMathRunTrackChange>;
+
   export type DelInstrTextElement = TypedNamedValue<Text>;
 
   export type DrawingElement = TypedNamedValue<Drawing>;
@@ -4440,6 +4447,8 @@ export namespace CTMathRunTrackChange {
   export type FootnoteRefElement = TypedNamedValue<R.FootnoteRef>;
 
   export type FootnoteReferenceElement = TypedNamedValue<CTFtnEdnRef>;
+
+  export type InsElement = TypedNamedValue<CTMathRunTrackChange>;
 
   export type InstrTextElement = TypedNamedValue<Text>;
 

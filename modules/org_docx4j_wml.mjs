@@ -2659,6 +2659,12 @@ export const org_docx4j_wml = {
                 namespaceURI: 'http:\/\/schemas.openxmlformats.org\/officeDocument\/2006\/math'
               },
               typeInfo: 'org_docx4j_math.CTText'
+            }, {
+              elementName: 'ins',
+              typeInfo: '.CTMathRunTrackChange'
+            }, {
+              elementName: 'del',
+              typeInfo: '.CTMathRunTrackChange'
             }],
           type: 'elementRefs'
         }]
@@ -2898,6 +2904,12 @@ export const org_docx4j_wml = {
           elementTypeInfos: [{
               elementName: 'rStyle',
               typeInfo: '.RStyle'
+            }, {
+              elementName: {
+                localPart: 'AlternateContent',
+                namespaceURI: 'http:\/\/schemas.openxmlformats.org\/markup-compatibility\/2006'
+              },
+              typeInfo: 'org_docx4j_mce.AlternateContent'
             }, {
               elementName: 'rFonts',
               typeInfo: '.RFonts'
@@ -3153,6 +3165,9 @@ export const org_docx4j_wml = {
           name: 'rPr',
           required: true,
           typeInfo: '.CTRPrChange.RPr'
+        }, {
+          name: 'del',
+          typeInfo: '.CTRPrChange'
         }]
     }, {
       localName: 'CTRPrChange.RPr',
@@ -3166,6 +3181,12 @@ export const org_docx4j_wml = {
           elementTypeInfos: [{
               elementName: 'rStyle',
               typeInfo: '.RStyle'
+            }, {
+              elementName: {
+                localPart: 'AlternateContent',
+                namespaceURI: 'http:\/\/schemas.openxmlformats.org\/markup-compatibility\/2006'
+              },
+              typeInfo: 'org_docx4j_mce.AlternateContent'
             }, {
               elementName: 'rFonts',
               typeInfo: '.RFonts'
@@ -7748,6 +7769,13 @@ export const org_docx4j_wml = {
           name: 'rStyle',
           typeInfo: '.RStyle'
         }, {
+          name: 'alternateContent',
+          elementName: {
+            localPart: 'AlternateContent',
+            namespaceURI: 'http:\/\/schemas.openxmlformats.org\/markup-compatibility\/2006'
+          },
+          typeInfo: 'org_docx4j_mce.AlternateContent'
+        }, {
           name: 'rFonts',
           typeInfo: '.RFonts'
         }, {
@@ -8249,6 +8277,13 @@ export const org_docx4j_wml = {
       propertyInfos: [{
           name: 'rStyle',
           typeInfo: '.RStyle'
+        }, {
+          name: 'alternateContent',
+          elementName: {
+            localPart: 'AlternateContent',
+            namespaceURI: 'http:\/\/schemas.openxmlformats.org\/markup-compatibility\/2006'
+          },
+          typeInfo: 'org_docx4j_mce.AlternateContent'
         }, {
           name: 'rFonts',
           typeInfo: '.RFonts'
@@ -10294,10 +10329,16 @@ export const org_docx4j_wml = {
           name: 'left',
           typeInfo: '.TblWidth'
         }, {
+          name: 'start',
+          typeInfo: '.TblWidth'
+        }, {
           name: 'bottom',
           typeInfo: '.TblWidth'
         }, {
           name: 'right',
+          typeInfo: '.TblWidth'
+        }, {
+          name: 'end',
           typeInfo: '.TblWidth'
         }]
     }, {
@@ -12931,6 +12972,10 @@ export const org_docx4j_wml = {
       typeInfo: '.RunDel',
       elementName: 'del'
     }, {
+      typeInfo: '.CTMathRunTrackChange',
+      elementName: 'del',
+      scope: '.CTMathRunTrackChange'
+    }, {
       typeInfo: '.Text',
       elementName: 'delInstrText',
       scope: '.CTMathRunTrackChange'
@@ -13260,6 +13305,10 @@ export const org_docx4j_wml = {
     }, {
       typeInfo: '.RunIns',
       elementName: 'ins'
+    }, {
+      typeInfo: '.CTMathRunTrackChange',
+      elementName: 'ins',
+      scope: '.CTMathRunTrackChange'
     }, {
       typeInfo: '.Text',
       elementName: 'instrText',

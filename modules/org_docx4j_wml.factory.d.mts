@@ -1662,6 +1662,8 @@ export function createRDayShortElement(value: M.R.DayShort): M.TypedNamedValue<M
 export function createCTFFDataDdList(value: M.CTFFDDList): M.TypedNamedValue<M.CTFFDDList>;
 /** The global element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}del (docx4j ObjectFactory.createDel(value)). */
 export function createDelElement(value: M.RunDel): M.TypedNamedValue<M.RunDel>;
+/** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}del in the scope of org_docx4j_wml.CTMathRunTrackChange (docx4j ObjectFactory.createCTMathRunTrackChangeDel(value)). */
+export function createCTMathRunTrackChangeDel(value: M.CTMathRunTrackChange): M.TypedNamedValue<M.CTMathRunTrackChange>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}delInstrText in the scope of org_docx4j_wml.CTMathRunTrackChange (docx4j ObjectFactory.createCTMathRunTrackChangeDelInstrText(value)). */
 export function createCTMathRunTrackChangeDelInstrText(value: M.Text): M.TypedNamedValue<M.Text>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}delInstrText in the scope of org_docx4j_wml.R (docx4j ObjectFactory.createRDelInstrText(value)). */
@@ -1834,6 +1836,8 @@ export function createCTParaRPrOriginalImprint(value: M.BooleanDefaultTrue): M.T
 export function createCTRPrChangeRPrImprint(value: M.BooleanDefaultTrue): M.TypedNamedValue<M.BooleanDefaultTrue>;
 /** The global element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins (docx4j ObjectFactory.createIns(value)). */
 export function createInsElement(value: M.RunIns): M.TypedNamedValue<M.RunIns>;
+/** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins in the scope of org_docx4j_wml.CTMathRunTrackChange (docx4j ObjectFactory.createCTMathRunTrackChangeIns(value)). */
+export function createCTMathRunTrackChangeIns(value: M.CTMathRunTrackChange): M.TypedNamedValue<M.CTMathRunTrackChange>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}instrText in the scope of org_docx4j_wml.CTMathRunTrackChange (docx4j ObjectFactory.createCTMathRunTrackChangeInstrText(value)). */
 export function createCTMathRunTrackChangeInstrText(value: M.Text): M.TypedNamedValue<M.Text>;
 /** The element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}instrText in the scope of org_docx4j_wml.R (docx4j ObjectFactory.createRInstrText(value)). */

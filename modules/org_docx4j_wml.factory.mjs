@@ -832,6 +832,7 @@ export function createCTMathRunTrackChangeDayShort(value) { return __element(__n
 export function createRDayShortElement(value) { return __element(__ns2, 'dayShort', value, 'org_docx4j_wml.R.DayShort'); }
 export function createCTFFDataDdList(value) { return __element(__ns2, 'ddList', value, 'org_docx4j_wml.CTFFDDList'); }
 export function createDelElement(value) { return __element(__ns2, 'del', value, 'org_docx4j_wml.RunDel'); }
+export function createCTMathRunTrackChangeDel(value) { return __element(__ns2, 'del', value, 'org_docx4j_wml.CTMathRunTrackChange'); }
 export function createCTMathRunTrackChangeDelInstrText(value) { return __element(__ns2, 'delInstrText', value, 'org_docx4j_wml.Text'); }
 export function createRDelInstrText(value) { return __element(__ns2, 'delInstrText', value, 'org_docx4j_wml.Text'); }
 export function createDelTextElement(value) { return __element(__ns2, 'delText', value, 'org_docx4j_wml.DelText'); }
@@ -918,6 +919,7 @@ export function createIdElement(value) { return __element(__ns2, 'id', value, 'o
 export function createCTParaRPrOriginalImprint(value) { return __element(__ns2, 'imprint', value, 'org_docx4j_wml.BooleanDefaultTrue'); }
 export function createCTRPrChangeRPrImprint(value) { return __element(__ns2, 'imprint', value, 'org_docx4j_wml.BooleanDefaultTrue'); }
 export function createInsElement(value) { return __element(__ns2, 'ins', value, 'org_docx4j_wml.RunIns'); }
+export function createCTMathRunTrackChangeIns(value) { return __element(__ns2, 'ins', value, 'org_docx4j_wml.CTMathRunTrackChange'); }
 export function createCTMathRunTrackChangeInstrText(value) { return __element(__ns2, 'instrText', value, 'org_docx4j_wml.Text'); }
 export function createRInstrText(value) { return __element(__ns2, 'instrText', value, 'org_docx4j_wml.Text'); }
 export function createCTTrPrBaseJc(value) { return __element(__ns2, 'jc', value, 'org_docx4j_wml.Jc'); }

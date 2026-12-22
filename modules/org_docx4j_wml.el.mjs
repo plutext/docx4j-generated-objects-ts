@@ -46,7 +46,7 @@ export function date(value) { return __element(__ns0, 'date', value, 'org_docx4j
 export function dayLong(value) { return __element(__ns0, 'dayLong', value, 'org_docx4j_wml.R.DayLong'); }
 export function dayShort(value) { return __element(__ns0, 'dayShort', value, 'org_docx4j_wml.R.DayShort'); }
 export function ddList(value) { return __element(__ns0, 'ddList', value, 'org_docx4j_wml.CTFFDDList'); }
-export function del(value) { return __element(__ns0, 'del', value, 'org_docx4j_wml.RunDel'); }
+export function del(value) { return __element(__ns0, 'del', value); }
 export function delInstrText(value) { return __element(__ns0, 'delInstrText', value, 'org_docx4j_wml.Text'); }
 export function delText(value) { return __element(__ns0, 'delText', value, 'org_docx4j_wml.DelText'); }
 export function dir(value) { return __element(__ns0, 'dir', value, 'org_docx4j_wml.P.Dir'); }
@@ -92,7 +92,7 @@ export function i(value) { return __element(__ns0, 'i', value, 'org_docx4j_wml.B
 export function iCs(value) { return __element(__ns0, 'iCs', value, 'org_docx4j_wml.BooleanDefaultTrue'); }
 export function id(value) { return __element(__ns0, 'id', value, 'org_docx4j_wml.Id'); }
 export function imprint(value) { return __element(__ns0, 'imprint', value, 'org_docx4j_wml.BooleanDefaultTrue'); }
-export function ins(value) { return __element(__ns0, 'ins', value, 'org_docx4j_wml.RunIns'); }
+export function ins(value) { return __element(__ns0, 'ins', value); }
 export function instrText(value) { return __element(__ns0, 'instrText', value, 'org_docx4j_wml.Text'); }
 export function jc(value) { return __element(__ns0, 'jc', value, 'org_docx4j_wml.Jc'); }
 export function kern(value) { return __element(__ns0, 'kern', value, 'org_docx4j_wml.HpsMeasure'); }
