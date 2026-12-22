@@ -30,7 +30,8 @@ export const JOINED: Readonly<Record<string, Readonly<Record<string, 'head' | 't
  * run, `w:sectPr` in a body or a `w:pPr`, `w:tblPr` in a table, and a child given twice in one parent as the rounds `sectpr-merge`
  * and `one-parent-word-check` measured it: `w:ind`, `w:spacing`, `w:numPr` and a paragraph mark's `w:rPr` in one `w:pPr`,
  * `w:rFonts` in one run's `w:rPr`, `w:sectPr` in one `w:pPr`, and `w:pgSz`, `w:pgMar` and `w:cols` in one `w:sectPr` (`sm-53`,
- * `sm-70`, `sm-72`, `sm-73`, `op-10` to `op-21`). `w:rFonts` twice in a paragraph mark's `w:rPr` is unmeasured, and keeps the last.
+ * `sm-70`, `sm-72`, `sm-73`, `op-10` to `op-21`). `w:rFonts` in one paragraph mark's `w:rPr` too, measured by docx4j's round
+ * reparts-w1 (T6, Word 16.0.20326.20440; CR-026).
  * `w:jc`, `w:sz`, `w:b` and `w:vanish` need nothing: the runtime's last is Word's.
  */
 export const MERGED_IN: Readonly<Record<string, readonly string[]>> = {
@@ -39,6 +40,7 @@ export const MERGED_IN: Readonly<Record<string, readonly string[]>> = {
   [`${WML}PPr`]: ['rPr', 'sectPr'],
   [`${WML}PPrBase`]: ['ind', 'spacing', 'numPr'],
   [`${WML}RPr`]: ['rFonts'],
+  [`${WML}ParaRPr`]: ['rFonts'],
   [`${WML}Body`]: ['sectPr'],
   [`${WML}SectPr`]: ['pgSz', 'pgMar', 'cols'],
   [`${WML}Tbl`]: ['tblPr'],
@@ -193,9 +195,9 @@ function merge(earlier: Typed, later: Typed): void {
  *   of the later's; joined bodies' closing `w:sectPr` merged, a body with none passed over. `w:txbxContent` in a VML box in reverse,
  *   the later's content first.
  * - **Merged:** `w:pPr` in a paragraph, `w:rPr` in a run, `w:sectPr` in a body or a `w:pPr`, `w:tblPr` in a table, and `w:ind`,
- *   `w:spacing`, `w:numPr`, a paragraph mark's `w:rPr`, `w:rFonts` in a run's `w:rPr`, and `w:pgSz`, `w:pgMar` and `w:cols`, given
- *   twice in one parent: the later applied to the earlier, what it states winning and what it doesn't staying, the classes REQ-322
- *   names merging in turn. Only the first copy's `w:headerReference` and `w:footerReference` stand. `w:tblW` is the later's.
+ *   `w:spacing`, `w:numPr`, a paragraph mark's `w:rPr`, `w:rFonts` in a run's or a mark's `w:rPr`, and `w:pgSz`, `w:pgMar` and
+ *   `w:cols`, given twice in one parent: the later applied to the earlier, what it states winning and what it doesn't staying, the
+ *   classes REQ-322 names merging in turn. Only the first copy's `w:headerReference` and `w:footerReference` stand. `w:tblW` is the later's.
  * - **In a header or a footer,** a paragraph's repeated `w:pPr` keeps the first copy whole instead, as Word reads it there (D7 (c)):
  *   the paragraph's nearest story is a `w:hdr` or a `w:ftr`, found from `keptNode`'s ancestors through any text box, so a paragraph
  *   in a header's text box keeps the first copy too, and one in the main part's, a note's or a comment's merges.

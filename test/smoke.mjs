@@ -1844,8 +1844,8 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   assert.equal(rPr.color.val, 'FF0000');
   assert.deepEqual(parentsWrong(unwrap(merged)), { walked: 17, wrong: 0 }, 'PARENT after the merges: the body, the paragraph, its w:pPr and five children, two in its w:rPr, one in its w:sectPr, the run, its w:rPr and three children, the text');
 
-  // A child given twice in one parent: w:ind, w:numPr and the mark's w:rPr in one w:pPr, w:rFonts in a run's w:rPr, w:pgSz in one
-  // w:sectPr merge; w:rFonts twice in a mark's w:rPr is unmeasured and keeps the last.
+  // A child given twice in one parent: w:ind, w:numPr and the mark's w:rPr in one w:pPr, w:rFonts in a run's or a mark's w:rPr
+  // (CR-026, docx4j's round reparts-w1 T6), w:pgSz in one w:sectPr merge.
   const oneParent = unwrap(await unmarshalString(doc(`<w:body><w:p><w:pPr>`
     + `<w:numPr><w:ilvl w:val="1"/></w:numPr><w:numPr><w:numId w:val="2"/></w:numPr><w:ind w:left="720"/><w:ind w:right="360"/>`
     + `<w:rPr><w:rFonts w:ascii="Arial"/><w:rFonts w:hAnsi="Arial"/><w:b/></w:rPr><w:rPr><w:i/></w:rPr></w:pPr>`
@@ -1856,7 +1856,8 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   assert.deepEqual([onePPr.numPr.ilvl.val, onePPr.numPr.numId.val], [1, 2]);
   assert.deepEqual([onePPr.ind.left, onePPr.ind.right], [720, 360]);
   assert.deepEqual([!!onePPr.rPr.b, !!onePPr.rPr.i], [true, true]);
-  assert.deepEqual([onePPr.rPr.rFonts.ascii, onePPr.rPr.rFonts.hAnsi], [undefined, 'Arial'], 'a mark\'s w:rFonts keeps the last');
+  assert.deepEqual([onePPr.rPr.rFonts.ascii, onePPr.rPr.rFonts.hAnsi], ['Arial', 'Arial'], 'a mark\'s w:rFonts merges');
+  assert.equal(onePPr.rPr.rFonts.PARENT, onePPr.rPr);
   assert.deepEqual([oneRPr.rFonts.ascii, oneRPr.rFonts.hAnsi], ['Arial', 'Arial']);
   assert.deepEqual([oneParent.sectPr.pgSz.orient, oneParent.sectPr.pgSz.w], ['landscape', 12240]);
   // A list is the later copy's, as docx4j's merge leaves it (a list has no setter there): w:cols' w:col, unmeasured by Word.
@@ -1880,7 +1881,7 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   assert.deepEqual([tblPr.tblW, tblPr.jc.val, tblPr.tblInd.w], [undefined, 'center', 10]);
   assert.deepEqual(parentsWrong(controls).wrong, 0);
 
-  // A pair not in the table is left to the runtime, the last whole: two w:tcPr, and w:rFonts in a w:style's w:rPr.
+  // A pair not in the table is left to the runtime, the last whole: two w:tcPr.
   const calls = [];
   const counting = (...args) => { calls.push([args[3].name, args[2].name, wordOverwritten(...args)]); };
   const cell = unwrap(await unmarshalString(doc(`<w:body><w:tbl><w:tblGrid><w:gridCol w:w="100"/></w:tblGrid><w:tr><w:tc>`
@@ -2030,4 +2031,40 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   } finally {
     documentPrototype.createElementNS = createElementNS;
   }
+}
+
+// CR-026: wml()'s declarations in scope. A fragment is parsed inside a neutral element declaring NAMESPACE_PREFIXES, and its wrapper,
+// or a global element, takes them as declarations (setAttributeNS): from a preprocess hook, lookupNamespaceURI resolves a prefix from
+// any element, an mc:Choice's Requires too, and the DOM declares each prefix once. CR-026's other half, a mark's w:rFonts merged, is
+// in CR-022's block and test/word365-repeated.mjs.
+{
+  const { wml } = await import('../dist/builders/wml.mjs');
+  const { XMLSerializer } = await import('@xmldom/xmldom');
+  const WML = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const W14NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
+  const MCNS = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+  const choice = '<mc:AlternateContent><mc:Choice Requires="w14"><w:p><w:r><w:t>C</w:t></w:r></w:p></mc:Choice>'
+    + '<mc:Fallback><w:p><w:r><w:t>F</w:t></w:r></w:p></mc:Fallback></mc:AlternateContent>';
+  const forms = [
+    ['body, inferred', `<w:p><w:r><w:t>x</w:t></w:r></w:p>${choice}`, undefined],
+    ['p', '<w:r><w:t>x</w:t></w:r>', 'p'],
+    ['tr', '<w:tr><w:tc><w:p><w:r><w:t>x</w:t></w:r></w:p></w:tc></w:tr>', 'tr'],
+    ['tc', '<w:tc><w:p><w:r><w:t>x</w:t></w:r></w:p></w:tc>', 'tc'],
+    ['r', '<w:t>x</w:t>', 'r'],
+    ['none, a global element', '<w:p><w:r><w:t>x</w:t></w:r></w:p>', 'none'],
+  ];
+  for (const [label, fragment, wrapper] of forms) {
+    const seen = {};
+    await wml(fragment, { ...(wrapper ? { wrapper } : {}), preprocess(doc) {
+      const t = doc.getElementsByTagNameNS(WML, 't')[0];
+      seen.prefixes = ['w', 'w14', 'mc'].map((prefix) => t.lookupNamespaceURI(prefix));
+      const c = doc.getElementsByTagNameNS(MCNS, 'Choice')[0];
+      seen.requires = c?.lookupNamespaceURI(c.getAttribute('Requires'));
+      seen.declarations = new XMLSerializer().serializeToString(doc).split(' xmlns:w=').length - 1;
+    } });
+    assert.deepEqual(seen.prefixes, [WML, W14NS, MCNS], `${label}: each prefix resolves from the fragment's text`);
+    assert.equal(seen.declarations, 1, `${label}: w declared once`);
+    if (label.startsWith('body')) assert.equal(seen.requires, W14NS, `${label}: the Choice's Requires resolves`);
+  }
+  console.log('CR-026: wml()\'s declarations in scope from preprocess, under each wrapper and for a global element; a mark\'s w:rFonts merged (CR-022\'s block)');
 }

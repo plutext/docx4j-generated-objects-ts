@@ -135,6 +135,9 @@ There are ten tests and no test framework:
   CR-024's block counts, not times: every element the marshal creates reads its `previousSibling` through a counter (xmldom's
   `createElementNS` wrapped, restored after). A save with `onMisplaced` and nothing misplaced reads what one without it reads; with a
   report of each kind for every paragraph, every path is the expected one and the reads double with the paragraphs.
+  CR-026's block checks that from `wml()`'s `preprocess` hook `lookupNamespaceURI` resolves the table's prefixes under each wrapper
+  and for a global element, an `mc:Choice`'s `Requires` too, and that the DOM declares `w` once. Its other half, a mark's `w:rFonts`
+  merged, is in CR-022's block.
 - `test/readme-examples.ts` (compile-only, via `typecheck`) holds the README snippets against
   minimal Office JS stubs. Change a README example and this file together.
 - `test/fidelity.mjs` (runtime, CR-004 phases A and B) unmarshals and marshals **341 parts** Office 365
@@ -207,7 +210,9 @@ There are ten tests and no test framework:
   header's, a footer's or a list label's words (14, named). Every value's `PARENT`, and no save read again repeats a child. Then this
   package's two header and footer rounds (`test/fixtures/header-footer-probe/`, 28 files): each story read and written, against
   Word's save, with three stated (`hf-13`, `hf-14` to the same effect, `hf-16`'s run italic). Then the portfolio's round in notes,
-  comments and a header's text box (`test/fixtures/notes-comments-probe/`, 32 files), with the three files Word repairs stated.
+  comments and a header's text box (`test/fixtures/notes-comments-probe/`, 32 files), with the three files Word repairs stated. Then
+  docx4j's round reparts-w1's `rp7-tracked` (`test/fixtures/reparts-w1/`), each case's properties against Word's save: T5 and T6 (a
+  mark's `w:rFonts` twice, CR-026) equal, T1 to T4 (a tracked original's list) stated.
 - `test/bundle.mjs` (runtime, CR-005) bundles an `import` consumer and a `require()` consumer with
   esbuild, so a bundle takes the registry's mappings and no more; its ESM consumer reads and writes
   `o:gfxdata` in strict mode (base64Binary, jsonix 3.4.2).
@@ -396,6 +401,11 @@ CR-024 (implemented 2026-11-27, through the editor's ED-015 P4; released in 0.9.
 linear in the part. `onMisplaced`'s path is found at a container's first report, not as each container is opened. One `pathsOf()` memo
 per marshal (each element's path and its position among same-named siblings) serves `onMisplaced`, `onNormalised` and
 `onOutOfRange`. A save with nothing reported finds no path; every report and saved byte is unchanged.
+
+CR-026 (implemented 2026-12-21, items 1 and 3 of core-ts CR-034's follow-ups; Jason: "do items 1 and 3") merges a paragraph mark's
+`w:rFonts` given twice, as a run's (`MERGED_IN`'s `ParaRPr` entry; docx4j's round reparts-w1, T6), and has `wml()` copy a fragment's
+declarations with `setAttributeNS` in the XMLNS namespace, so a `preprocess` hook's `lookupNamespaceURI` resolves them. A tracked
+original's properties given twice (T1, T3) are one list, `egrPrBase`, which `onOverwrittenElement` never sees, and stay as read.
 
 ## What the declarations promise
 

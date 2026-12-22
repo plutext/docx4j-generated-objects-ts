@@ -55,11 +55,11 @@ Word 16.0.20326.20232, each file twice, all silent, the runs equal apart from ge
 | `w:sdtContent` | Joined in order, at block level (`rc-11`, `rt-11`) and at run, row and cell level (`c79-30` to `c79-32`) |
 | `w:txbxContent`, in a VML box | Joined in reverse, with two, three and four copies. Unexplained. In `wps:txbx` the last stands (`c79-33`) |
 | `w:pPr`, `w:rPr`, `w:sectPr`, `w:tblPr` | Applied in order to one object, and the properties within them too (section 3.1) |
-| `w:ind`, `w:spacing`, `w:numPr` and a mark's `w:rPr` in one `w:pPr`; `w:rFonts` in one `w:rPr`; `w:sectPr` in one `w:pPr`; `w:pgSz`, `w:pgMar` and `w:cols` in one `w:sectPr` | The same, as two copies of the parent (`sm-53`, `sm-70`, `sm-72`, `sm-73`, `op-10` to `op-21`) |
+| `w:ind`, `w:spacing`, `w:numPr` and a mark's `w:rPr` in one `w:pPr`; `w:rFonts` in one `w:rPr`, a run's and, since CR-026, a mark's (docx4j's round reparts-w1, T6); `w:sectPr` in one `w:pPr`; `w:pgSz`, `w:pgMar` and `w:cols` in one `w:sectPr` | The same, as two copies of the parent (`sm-53`, `sm-70`, `sm-72`, `sm-73`, `op-10` to `op-21`) |
 
 **The limits:** one small file per shape, one level in, all in a main document part but section 3.2's. Unmeasured: a `w:pPr` or
 `w:rPr` not adjacent to its copy, a repeat in a `w:style` or a `w:lvl`, a DrawingML text box outside the main part, a second `w:tcPr` or `w:trPr`,
-`a:ext`, `w:rFonts` twice in a mark's `w:rPr`, and a `w:col` list. core-ts CR-028's phase 0 lists most of these.
+`a:ext`, and a `w:col` list. core-ts CR-028's phase 0 lists most of these.
 
 ### 3.1 An attribute carried across `w:sectPr` copies
 
@@ -119,7 +119,7 @@ endnote, a comment and a VML text box in a header, each container else one plain
 | `Document`, `body` | Join in order, the earlier's content at the head of the later's, and merge the closing `sectPr` |
 | `SdtBlock`, `SdtRun`, `CTSdtRow`, `CTSdtCell`, `sdtContent` | Join in order |
 | `org_docx4j_vml.CTTextbox`, `txbxContent` | Join in reverse: the earlier's content at the later's tail |
-| `P`, `pPr`; `R`, `rPr`; `PPr`, `rPr` and `sectPr`; `PPrBase`, `ind`, `spacing` and `numPr`; `RPr`, `rFonts`; `Body`, `sectPr`; `SectPr`, `pgSz`, `pgMar` and `cols`; `Tbl`, `tblPr` | Merge: the later applied to the earlier |
+| `P`, `pPr`; `R`, `rPr`; `PPr`, `rPr` and `sectPr`; `PPrBase`, `ind`, `spacing` and `numPr`; `RPr`, `rFonts`; `ParaRPr`, `rFonts` (CR-026); `Body`, `sectPr`; `SectPr`, `pgSz`, `pgMar` and `cols`; `Tbl`, `tblPr` | Merge: the later applied to the earlier |
 
 **The merge,** as docx4j's `RepeatedChildren.merge`: for each property the earlier states, the later takes it if it states none.
 Where both state one of a class in `MERGED` (`PPr`, `RPr`, `ParaRPr`, `SectPr`, `TblPr`, `PPrBase.Ind`, `PPrBase.Spacing`,

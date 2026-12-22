@@ -292,7 +292,22 @@ for (const [id, { parts }] of Object.entries(nrCases)) {
   }
 }
 
+// --- run properties given twice in a tracked original and a paragraph mark, docx4j's round reparts-w1 (test/fixtures/reparts-w1/, with
+// a SOURCE.md): rp7-tracked's main part read and written, each case's paragraph against Word's save of it. T6, a mark's w:rFonts twice,
+// merges (CR-026); T5, a tracked original's w:spacing and w:ind twice, merges (CR-022) ------------------------------------------------
+const rpDir = new URL('fixtures/reparts-w1/rp7-tracked/', import.meta.url);
+const rpCases = (root) => Object.fromEntries(all(root, 'p').map((p) => [p.textContent.slice(0, 2), propertiesByPath(p)]));
+const rpOurs = rpCases(parse(await marshalString(await unmarshalString(readFileSync(new URL('source/word/document.xml', rpDir), 'utf8')))));
+const rpWord = rpCases(parse(readFileSync(new URL('word365/word/document.xml', rpDir), 'utf8')));
+assert.deepEqual(Object.keys(rpOurs), ['do', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6']);
+for (const [label, facts] of Object.entries(rpWord)) compare('reparts-w1 rp7-tracked', label, rpOurs[label], facts);
+
 // --- the stated differences, strict both ways --------------------------------------------------------------------------------------------
+// reparts-w1's tracked originals: a run's and a mark's w:rPrChange/w:rPr hold their properties as one list, egrPrBase, so a copy given
+// twice is no overwrite and is kept, where Word writes one w:rFonts merged and the later w:color (T1, T3). docx4j leaves the same to its
+// CR-079. An mc:AlternateContent there, which Word resolves (T2, T4), is dropped by 0.9.1's model, and would be kept, unresolved, by
+// CR-025's regeneration; core-ts's CR-034 resolves it.
+const TRACKED_ORIGINALS = ['reparts-w1 rp7-tracked: T1', 'reparts-w1 rp7-tracked: T2', 'reparts-w1 rp7-tracked: T3', 'reparts-w1 rp7-tracked: T4'];
 // An mc:AlternateContent root holding the copies, which core-ts's root pass reads (its CR-028 section 3.1): the facade reads a root
 // branch's w:document children as a list, which repeats nothing, and textOf gives no text for such a root (CR-021).
 const MC_ROOTS = ['rt-50-mc-root-three-in-choice', 'rt-51-mc-root-three-in-fallback', 'sm-52-branch-orient-first'];
@@ -303,12 +318,14 @@ const MC_ROOTS = ['rt-50-mc-root-three-in-choice', 'rt-51-mc-root-three-in-fallb
 const STATED = ['rt-50-mc-root-three-in-choice: the words', 'rt-51-mc-root-three-in-fallback: the words',
   'sm-52-branch-orient-first: the sections, tables and target properties',
   'hf-13-hdr-ppr-values-three: the header', 'hf-14-hdr-ppr-empty-first: the header', 'hf-16-hdr-ppr-nested-rpr: the header',
-  'nr-cm-12-txbxcontent: comments.xml', 'nr-en-12-txbxcontent: endnotes.xml', 'nr-fn-12-txbxcontent: footnotes.xml'];
+  'nr-cm-12-txbxcontent: comments.xml', 'nr-en-12-txbxcontent: endnotes.xml', 'nr-fn-12-txbxcontent: footnotes.xml',
+  ...TRACKED_ORIGINALS];
 assert.deepEqual(differ, STATED, 'every difference from Word\'s save is a stated one, and every stated one still differs');
 assert.deepEqual(notCompared.sort(), [...Object.values(NOT_THE_MAIN_STORY).flat(), ...MC_ROOTS].sort(),
   'textOf gives Word\'s text but where Word\'s holds more than the main story, and for an mc root');
 
 console.log(`word365 repeated (CR-022): docx4j's ${cases.length} files, this package's ${Object.keys(hfCases).length} in a header or a footer (${hfStories} stories) `
   + `and the portfolio's ${Object.keys(nrCases).length} in notes, comments and a header's text box (${nrParts} parts), `
-  + `${checks} checks against Word's saves and texts: ${differ.length} stated, the mc roots core-ts reads, three in a header and three Word repairs; `
+  + `and reparts-w1's ${Object.keys(rpWord).length - 1} cases in tracked originals and a mark, a mark's w:rFonts merged (CR-026); `
+  + `${checks} checks against Word's saves and texts: ${differ.length} stated, the mc roots core-ts reads, three in a header, three Word repairs and four tracked originals; `
   + `textOf is Word's text in ${cases.length - notCompared.length}; ${walked} values' PARENT; no save repeats a child`);

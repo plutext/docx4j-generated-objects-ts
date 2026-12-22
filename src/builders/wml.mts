@@ -50,6 +50,8 @@ function refuseMisplaced(containerType: string, items: readonly unknown[]): void
 export type Element<T = unknown> = TypedNamedValue<T>;
 
 export const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+/** Declarations are attributes in this namespace, so the DOM's `lookupNamespaceURI` sees them (CR-026). */
+const XMLNS_NS = 'http://www.w3.org/2000/xmlns/';
 
 /** True for a `{ name, value }` element pair. */
 export function isElement(value: unknown): value is Element {
@@ -73,7 +75,10 @@ export type Wrapper = 'body' | 'p' | 'tr' | 'tc' | 'r' | 'none';
 export interface WmlOptions {
   /** Force a wrapper instead of inferring one from the first element. */
   wrapper?: Wrapper;
-  /** Runs over the parsed DOM before unmarshalling (core-ts passes its MCE preprocessor). */
+  /**
+   * Runs over the parsed DOM before unmarshalling (core-ts passes its MCE preprocessor). The root declares every prefix of
+   * `NAMESPACE_PREFIXES` the fragment doesn't, so `lookupNamespaceURI` resolves them from any element (CR-026).
+   */
   preprocess?: (doc: Document) => void;
 }
 
@@ -181,7 +186,7 @@ async function parseFragment(xml: string, options: WmlOptions & { refuseInterpol
   if (chain.length === 0) {
     if (firstElementChild(neutral, firstEl) !== undefined) throw new Error('A global element must be the only element of the fragment');
     doc.removeChild(neutral);
-    for (const attr of Array.from(neutral.attributes)) if (attr.name.startsWith('xmlns:') && !firstEl.hasAttribute(attr.name)) firstEl.setAttribute(attr.name, attr.value);
+    for (const attr of Array.from(neutral.attributes)) if (attr.name.startsWith('xmlns:') && !firstEl.hasAttribute(attr.name)) firstEl.setAttributeNS(XMLNS_NS, attr.name, attr.value);
     doc.appendChild(firstEl);
     outer = firstEl;
   } else {
@@ -193,7 +198,7 @@ async function parseFragment(xml: string, options: WmlOptions & { refuseInterpol
       inner = e;
       outer = e;
     }
-    for (const attr of Array.from(neutral.attributes)) outer.setAttribute(attr.name, attr.value);
+    for (const attr of Array.from(neutral.attributes)) outer.setAttributeNS(XMLNS_NS, attr.name, attr.value);
     doc.replaceChild(outer, neutral);
   }
   options.preprocess?.(doc);
