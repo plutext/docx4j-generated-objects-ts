@@ -5,7 +5,7 @@
 import { Jsonix } from '@docx4j/jsonix';
 import { MODULES } from './modules.mjs';
 import { WML_GLOBAL_ELEMENTS, org_docx4j_wml_globals } from './wml-globals.mjs';
-import { wordColor, HIGHLIGHT_COLORS, WORD_INTEGER_STORAGE, wordIntegerReading, type WordIntegerReading, type WordIntegerStorage } from './helpers/wml.mjs';
+import { wordColor, HIGHLIGHT_COLORS, WORD_INTEGER_STORAGE, wordIntegerReading, WORD_MEASURES, type WordIntegerReading, type WordIntegerStorage, type WordMeasure } from './helpers/wml.mjs';
 import { CONTAINERS, misplacement, alternateContentOf, branchItems, type Declarations, type Misplacement, type MisplacedRule } from './misplaced.mjs';
 import { branchSdtType } from './branches.mjs';
 import { parseXml, refuseParserError } from './parse.mjs';
@@ -596,6 +596,9 @@ function recordingOptions(context: Jsonix.Context, options?: UnmarshalOptions): 
       },
     } : {}),
     onElement(element: Element, value: object): void {
+      // CR-025 D2: a width read from a unit or a percentage takes its type, once both attributes are read.
+      const widthType = widthTypes.get(element);
+      if (widthType !== undefined) { widthTypes.delete(element); (value as { type?: string }).type = widthType; }
       if ((value as { TYPE_NAME?: string }).TYPE_NAME === CHOICE_TYPE) {
         const bindings = choiceBindingsAt(element);
         if (bindings) { sourceBindings.set(value, bindings); recorded = true; }
@@ -632,7 +635,9 @@ const INTEGER_TYPES: ReadonlySet<string> = new Set(['Integer', 'Long', 'Int', 'S
 /**
  * A number in an integer attribute, in the form Word 365 reads (CR-015 section 3.3, docx4j CR-065's
  * probe): a sign, digits and a fraction (`+240.5`, `240.`, `.5`), with no whitespace around it. Word
- * refuses the whole document for any other form: whitespace, a comma, hex, an exponent, letters.
+ * refuses the whole document for any other form: whitespace, a comma, hex, an exponent, and letters
+ * in an attribute that isn't a measure. In a measure (`helpers/wml`'s `WORD_MEASURES`), Word reads a
+ * unit form, and a table width's percentage (CR-025): `wordMeasure`.
  */
 const WORD_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
 
@@ -651,6 +656,92 @@ function wordInteger(text: string): number | undefined {
   return value === 0 ? 0 : value;
 }
 
+// CR-025: a universal measure, and a table width's percentage
+
+/**
+ * A universal measure (CR-025 section 3.1), matched whole: a sign, Word's number form and a unit, lower case. Word refuses
+ * the whole document for `10MM` and `1e1mm`; `10px` and `10 mm` don't match either. Each is then refused as letters are.
+ */
+const UNIVERSAL = /^([+-]?)([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(mm|cm|in|pt|pc|pi)$/;
+
+/**
+ * Each unit's rate in tenths of a twip, so that the product is exact (CR-025 section 4.2): a millimetre is 56.7 twips
+ * (Word's, not 1440/25.4), a centimetre 567, an inch 1,440, a point 20, a pica (`pc`, `pi`) 240.
+ */
+const TENTHS_OF_A_TWIP: Readonly<Record<string, number>> = { mm: 567, cm: 5670, in: 14400, pt: 200, pc: 2400, pi: 2400 };
+
+/** A table width's percentage (CR-025 section 3.2), matched whole: Word's integer form, either digit group empty, and `%`. */
+const PERCENTAGE = /^([+-]?)([0-9]*)(?:\.[0-9]*)?%$/;
+
+/** A text ending in a letter, the only one a universal measure is tried on, as docx4j's `LenientInteger.parseMeasure` does. */
+const TRAILING_LETTER = /\p{L}$/u;
+
+/** A measure attribute's unit or percentage form, read (CR-025): the value, the record's kind, and a width's new type. */
+interface MeasureReading {
+  readonly value: number;
+  readonly kind: 'value.universal' | 'value.percentage';
+  readonly widthType?: 'dxa' | 'pct';
+}
+
+/**
+ * A measure attribute's text as Word 365 reads a unit or a percentage form in it (CR-025 section 3, docx4j 17.3.8's
+ * `LenientInteger.universal` and `percentage`); undefined for any other text, which `wordInteger` reads. The product
+ * is taken on the digits in `BigInt` and truncated toward zero, as docx4j's `BigDecimal` is: in floating point
+ * `0.7 * 1440` is 1007.999..., which would read `0.7in` as 1007, not 1008.
+ * - **`'twips'`:** a universal measure in twips, its minus sign dropped, as Word drops it (`helpers/wml`'s `WORD_MEASURES`).
+ * - **`'halfPoints'`:** a tenth of that, its sign kept.
+ * - **`'width'`:** a universal measure in twips, its sign kept, type `dxa`; or a percentage in fiftieths of whole percents
+ *   (`33.3%` is 1650), its sign kept, type `pct`.
+ */
+function wordMeasure(text: string, measure: WordMeasure): MeasureReading | undefined {
+  if (TRAILING_LETTER.test(text)) {
+    const m = UNIVERSAL.exec(text);
+    if (m === null) return undefined;
+    const [, sign, number, unit] = m;
+    const dot = number.indexOf('.');
+    const decimals = dot < 0 ? 0 : number.length - dot - 1;
+    // The number without its dot, at the unit's rate in tenths of a twip, over 10^decimals and 10 (twips) or 100 (half-points).
+    const divisor = BigInt(10) ** BigInt(decimals) * BigInt(measure === 'halfPoints' ? 100 : 10);
+    const magnitude = BigInt(number.replace('.', '')) * BigInt(TENTHS_OF_A_TWIP[unit]) / divisor;
+    const value = Number(sign === '-' && measure !== 'twips' ? -magnitude : magnitude);
+    return measure === 'width' ? { value, kind: 'value.universal', widthType: 'dxa' } : { value, kind: 'value.universal' };
+  }
+  if (measure === 'width' && text.endsWith('%')) {
+    const m = PERCENTAGE.exec(text);
+    if (m === null) return undefined;
+    const fiftieths = m[2] === '' ? BigInt(0) : BigInt(m[2]) * BigInt(50);
+    return { value: Number(m[1] === '-' ? -fiftieths : fiftieths), kind: 'value.percentage', widthType: 'pct' };
+  }
+  return undefined;
+}
+
+/** For each class, its attributes in `WORD_MEASURES` (its own and its base types'), by property name (CR-025 section 4.1). */
+const measuresByClass = new Map<string, ReadonlyMap<string, WordMeasure>>();
+
+function measuresOf(classInfo: Jsonix.ClassInfo): ReadonlyMap<string, WordMeasure> {
+  let found = measuresByClass.get(classInfo.name);
+  if (found === undefined) {
+    const map = new Map<string, WordMeasure>();
+    for (let ti: Jsonix.TypeInfo | undefined = classInfo; ti; ti = ti.baseTypeInfo) {
+      const measures = WORD_MEASURES[ti.name];
+      if (measures === undefined) continue;
+      for (const property of (ti as unknown as { properties?: { name: string; attributeName?: Jsonix.XML.QName | null }[] }).properties ?? []) {
+        const measure = measures[property.name];
+        if (property.attributeName && measure !== undefined && !map.has(property.name)) map.set(property.name, measure);
+      }
+    }
+    measuresByClass.set(classInfo.name, found = map);
+  }
+  return found;
+}
+
+/**
+ * The type `wordInvalidValue` read a table width's `w:w` for, by its source element (CR-025 D2): `dxa` for a unit, `pct`
+ * for a percentage. The facade's unmarshal `onElement` sets the width's `type` from it once the element is read, both
+ * attributes, whatever `w:type` said, as Word does, and removes the note.
+ */
+const widthTypes = new WeakMap<Element, 'dxa' | 'pct'>();
+
 /**
  * The facade's `onInvalidValue` (jsonix-CR-010), set on every facade unmarshal unless the caller
  * passes one (CR-013 section 3.5): an attribute value of Word's own WordprocessingML that the type
@@ -668,24 +759,43 @@ function wordInteger(text: string): number | undefined {
  *   (`" 240 "`, `240,5`, `0x10`, `1e3`, `abc`), for which Word refuses the whole document, is
  *   dropped. The facade's unmarshal functions pass jsonix-CR-012's `strictIntegers`, so every text
  *   but an optional sign and digits arrives here.
+ * - In a measure attribute (`helpers/wml`'s `WORD_MEASURES`, CR-025), a universal measure (`10mm`,
+ *   `0.5in`, `36pt`) is read in twips or half-points, as Word 365 reads it, a twips measure's minus
+ *   sign dropped as Word drops it; and in a table width, a percentage (`50%`) in fiftieths of whole
+ *   percents. The width's `w:type` then becomes `dxa` or `pct`: noted here against the element, and
+ *   set by the facade's unmarshal `onElement` once both attributes are read. A unit form Word
+ *   refuses (`10MM`, `1e1mm`, `10px`, `10 mm`) is dropped, as any other letters are.
  * - In every other mapping (DrawingML, VML, SpreadsheetML, ...), an integer `strictIntegers` refused
  *   is read by the runtime's own parse, as before it (`0x10` as 16, `""` as 0), or refused with its
  *   error. Anything else is refused as before (the error is rethrown): other simple types, whose
  *   Word reading is unmeasured, and every other type of every other mapping.
- * Exported for a caller with its own `onInvalidValue` that wants to compose it.
+ * Exported for a caller with its own `onInvalidValue` that wants to compose it. Such a caller gets a
+ * width's type when it reads through a facade unmarshal function, whose `onElement` sets it.
  */
 export function wordInvalidValue(text: string, propertyInfo: Jsonix.AttributePropertyInfo, classInfo: Jsonix.ClassInfo, node: Element, error: Error): unknown {
+  return readWordValue(text, propertyInfo, classInfo, node, error).value;
+}
+
+/** `wordInvalidValue`'s reading, and for a measure read from a unit or a percentage, its record's kind (CR-025 D3). */
+function readWordValue(text: string, propertyInfo: Jsonix.AttributePropertyInfo, classInfo: Jsonix.ClassInfo, node: Element, error: Error):
+  { readonly value: unknown; readonly kind?: MeasureReading['kind'] } {
   const typeInfo = propertyInfo.typeInfo;
   if (!WORD_READ_MODULES.has(classInfo.module.name)) {
     // jsonix-CR-012: strictIntegers refused what the runtime's own parse reads; read it as before.
-    if (INTEGER_TYPES.has(typeInfo.name) && typeInfo.parse) return typeInfo.parse(text);
+    if (INTEGER_TYPES.has(typeInfo.name) && typeInfo.parse) return { value: typeInfo.parse(text) };
     throw error;
   }
-  if (typeInfo.name === 'Boolean') return true;
-  if (INTEGER_TYPES.has(typeInfo.name)) return wordInteger(text);
+  if (typeInfo.name === 'Boolean') return { value: true };
+  if (INTEGER_TYPES.has(typeInfo.name)) {
+    const measure = measuresOf(classInfo).get(propertyInfo.name);
+    const read = measure === undefined ? undefined : wordMeasure(text, measure);
+    if (read === undefined) return { value: wordInteger(text) };
+    if (read.widthType !== undefined) widthTypes.set(node, read.widthType);
+    return { value: read.value, kind: read.kind };
+  }
   if (typeInfo.CLASS_NAME !== 'Jsonix.Model.EnumLeafInfo') throw error;
-  if (typeInfo.name === 'org_docx4j_wml.UnderlineEnumeration' && BOOLEAN_FORMS.has(text)) return 'none';
-  return undefined;
+  if (typeInfo.name === 'org_docx4j_wml.UnderlineEnumeration' && BOOLEAN_FORMS.has(text)) return { value: 'none' };
+  return { value: undefined };
 }
 
 /** A value read by Word's rule, as `onWordReading` receives it (CR-013 section 3.5, core-ts CR-015's D8). */
@@ -697,7 +807,8 @@ export interface WordReading {
   readonly text: string;
   /**
    * What the model holds instead: `true` for a boolean; `'none'` for `w:u`'s on/off words; an integer's
-   * integer part (CR-015); undefined where the value was dropped.
+   * integer part (CR-015); a measure's twips, half-points or fiftieths of a percent (CR-025); undefined
+   * where the value was dropped.
    */
   readonly value: boolean | string | number | undefined;
   /**
@@ -706,8 +817,11 @@ export interface WordReading {
    * integer (CR-015), `'value.truncated'` (`"259.2"` read as 259, `"10206.0"` as 10206),
    * `'value.kept.invalid'` for a form with no digit (`""`, `.`, `+`, `-`, `+.`) read as 0, or
    * `'value.refused'` where the form is one Word refuses the whole document for and the value was dropped.
+   * For a measure (CR-025), `'value.universal'` for a universal measure (`"10mm"` read as 567 twips), and
+   * `'value.percentage'` for a table width's percentage (`"50%"` read as 2500); a width so read is given
+   * the type `dxa` or `pct`. A unit form Word refuses (`"10MM"`) is `'value.refused'`.
    */
-  readonly kind: 'value.kept.exact' | 'value.kept.invalid' | 'value.truncated' | 'value.refused';
+  readonly kind: 'value.kept.exact' | 'value.kept.invalid' | 'value.truncated' | 'value.refused' | 'value.universal' | 'value.percentage';
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -998,10 +1112,11 @@ function readOnceTrimmed(text: string, typeInfo: Jsonix.TypeInfo): boolean {
 
 function reportingWordReadings(onWordReading: (reading: WordReading) => void): NonNullable<Jsonix.UnmarshallerOptions['onInvalidValue']> {
   return (text, propertyInfo, classInfo, node, error) => {
-    const value = wordInvalidValue(text, propertyInfo, classInfo, node, error) as WordReading['value'];
-    const kind: WordReading['kind'] = INTEGER_TYPES.has(propertyInfo.typeInfo.name)
+    const read = readWordValue(text, propertyInfo, classInfo, node, error);
+    const value = read.value as WordReading['value'];
+    const kind: WordReading['kind'] = read.kind ?? (INTEGER_TYPES.has(propertyInfo.typeInfo.name)
       ? (value === undefined ? 'value.refused' : NO_DIGITS.test(text) ? 'value.kept.invalid' : 'value.truncated')
-      : (readOnceTrimmed(text, propertyInfo.typeInfo) ? 'value.kept.exact' : 'value.kept.invalid');
+      : (readOnceTrimmed(text, propertyInfo.typeInfo) ? 'value.kept.exact' : 'value.kept.invalid'));
     onWordReading({ element: node, attribute: propertyInfo.attributeName, text, value, kind });
     return value;
   };

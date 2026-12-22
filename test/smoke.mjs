@@ -2068,3 +2068,247 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   }
   console.log('CR-026: wml()\'s declarations in scope from preprocess, under each wrapper and for a global element; a mark\'s w:rFonts merged (CR-022\'s block)');
 }
+
+// CR-025: universal measures and percentage widths, read as Word 365 reads them (Word 16.0.20326.20318, rounds cr089-j1,
+// cr043-c, cr043-d1, cr089-w1 and cr089-w2; the cases as docx4j's LenientIntegerTest and CellMarginsTest hold them, CR-025
+// section 3), in exact arithmetic. And the regeneration from docx4j c8c09a13d: a cell's w:start and w:end, CR-091's
+// mc:AlternateContent in run properties, and a math run's and an equation structure's nested w:del, read and written whole.
+{
+  const { WORD_MEASURES } = await import('../dist/helpers/wml.mjs');
+  const { wordInvalidValue } = await import('../dist/index.mjs');
+  const { DOMParser } = await import('@xmldom/xmldom');
+  const W_ = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const WNS = `xmlns:w="${W_}"`;
+  const INTEGERS = new Set(['Integer', 'Long', 'Int', 'Short', 'Byte', 'NonNegativeInteger', 'NonPositiveInteger', 'NegativeInteger', 'PositiveInteger', 'UnsignedLong', 'UnsignedInt', 'UnsignedShort', 'UnsignedByte']);
+  const context = await getContext();
+  const findAll = (value, predicate, found = [], seen = new Set()) => {
+    if (!value || typeof value !== 'object' || seen.has(value)) return found;
+    seen.add(value);
+    if (predicate(value)) found.push(value);
+    for (const [key, child] of Object.entries(value)) if (key !== 'PARENT') findAll(child, predicate, found, seen);
+    return found;
+  };
+
+  // The table against the context: each entry an integer attribute of its class, in w's namespace, by its local name.
+  const rules = { twips: 0, halfPoints: 0, width: 0 };
+  for (const [typeName, properties] of Object.entries(WORD_MEASURES)) {
+    const classInfo = context.getTypeInfoByName(typeName);
+    assert.ok(classInfo, typeName);
+    for (const [name, rule] of Object.entries(properties)) {
+      const property = classInfo.properties.find((p) => p.name === name);
+      assert.ok(property && property.CLASS_NAME === 'Jsonix.Model.AttributePropertyInfo' && INTEGERS.has(property.typeInfo.name), `${typeName}.${name}`);
+      assert.deepEqual([property.attributeName.namespaceURI, property.attributeName.localPart], [W_, name]);
+      rules[rule]++;
+    }
+  }
+  assert.deepEqual([Object.keys(WORD_MEASURES).length, rules], [20, { twips: 44, halfPoints: 2, width: 1 }], '47 attributes in 20 classes');
+  // And to docx4j's wml.xsd: every attribute typed ST_TwipsMeasure, ST_SignedTwipsMeasure, ST_SignedHpsMeasure or
+  // ST_MeasurementOrPercent, and CT_HpsMeasure/@w:val, by its owner (a named type, or the anonymous type of a named element).
+  const xsd = new URL('../../docx4j/xsd/wml/wml.xsd', import.meta.url);
+  let schema = 'not held to wml.xsd (no ../docx4j)';
+  if (existsSync(xsd)) {
+    const XS = 'http://www.w3.org/2001/XMLSchema';
+    const RULE = { ST_TwipsMeasure: 'twips', ST_SignedTwipsMeasure: 'twips', ST_SignedHpsMeasure: 'halfPoints', ST_MeasurementOrPercent: 'width' };
+    const inSchema = [];
+    const walk = (node, owner) => {
+      for (let child = node.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType !== 1 || child.namespaceURI !== XS) continue;
+        const name = child.getAttribute('name') ?? '';
+        if (child.localName === 'attribute') {
+          const type = (child.getAttribute('type') ?? '').replace(/^.*:/, '');
+          const rule = RULE[type] ?? (owner.join('/') === 'CT_HpsMeasure' && name === 'val' ? 'halfPoints' : undefined);
+          if (rule) inSchema.push(`${owner.join('/')}/@${name} ${rule}`);
+        }
+        walk(child, name && ['complexType', 'element', 'group', 'attributeGroup'].includes(child.localName) ? [...owner, name] : owner);
+      }
+    };
+    walk(new DOMParser().parseFromString(readFileSync(xsd, 'utf8'), 'text/xml').documentElement, []);
+    const ANONYMOUS = { 'org_docx4j_wml.PPrBase.Spacing': 'CT_PPrBase/spacing', 'org_docx4j_wml.PPrBase.Ind': 'CT_PPrBase/ind',
+      'org_docx4j_wml.SectPr.PgSz': 'EG_SectPrContents/pgSz', 'org_docx4j_wml.SectPr.PgMar': 'EG_SectPrContents/pgMar', 'org_docx4j_wml.Lvl.Legacy': 'CT_Lvl/legacy' };
+    const inTable = Object.entries(WORD_MEASURES).flatMap(([typeName, properties]) => {
+      const owner = ANONYMOUS[typeName] ?? context.getTypeInfoByName(typeName).typeName.localPart;
+      return Object.entries(properties).map(([name, rule]) => `${owner}/@${name} ${rule}`);
+    });
+    assert.deepEqual([...inTable].sort(), [...inSchema].sort(), "WORD_MEASURES is wml.xsd's measure attributes, each by its type's rule");
+    schema = `held to wml.xsd's ${inSchema.length}`;
+  }
+  // A class's subtype reads as it does: the lookup walks base types (no class of the 20 has a subtype in the mapping today).
+  const tblWidthInfo = context.getTypeInfoByName('org_docx4j_wml.TblWidth');
+  const subtype = { name: 'test.SubWidth', module: tblWidthInfo.module, baseTypeInfo: tblWidthInfo, properties: [] };
+  const holder = new DOMParser().parseFromString(`<w:tblW ${WNS} w:w="5cm"/>`, 'text/xml').documentElement;
+  assert.equal(wordInvalidValue('5cm', tblWidthInfo.properties.find((p) => p.name === 'w'), subtype, holder, new Error('refused')), 2835, 'through a base type');
+
+  const doc = (body) => `<w:document ${WNS}><w:body>${body}</w:body></w:document>`;
+  const read = async (body, options = {}) => {
+    const records = [];
+    const value = unwrap(await unmarshalString(doc(body), { onWordReading: (r) => records.push(r), ...options }));
+    return { body: value.body, records, element: value };
+  };
+  const para = (b) => unwrap(b.content[0]);
+  const AT = {
+    ind: (a, t) => [`<w:p><w:pPr><w:ind w:${a}="${t}"/></w:pPr></w:p>`, (b) => para(b).pPr.ind[a]],
+    spacing: (a, t) => [`<w:p><w:pPr><w:spacing w:${a}="${t}"/></w:pPr></w:p>`, (b) => para(b).pPr.spacing[a]],
+    tab: (a, t) => [`<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="${t}"/></w:tabs></w:pPr></w:p>`, (b) => para(b).pPr.tabs.tab[0].pos],
+    pgMar: (a, t) => [`<w:sectPr><w:pgMar w:${a}="${t}"/></w:sectPr>`, (b) => b.sectPr.pgMar[a]],
+    pgSz: (a, t) => [`<w:sectPr><w:pgSz w:${a}="${t}"/></w:sectPr>`, (b) => b.sectPr.pgSz[a]],
+    pgNumType: (a, t) => [`<w:sectPr><w:pgNumType w:${a}="${t}"/></w:sectPr>`, (b) => b.sectPr.pgNumType[a]],
+    rPr: (el, t) => [`<w:p><w:r><w:rPr><w:${el} w:val="${t}"/></w:rPr></w:r></w:p>`, (b) => unwrap(para(b).content[0]).rPr[el].val],
+    bdr: (a, t) => [`<w:p><w:r><w:rPr><w:bdr w:val="single" w:${a}="${t}"/></w:rPr></w:r></w:p>`, (b) => unwrap(para(b).content[0]).rPr.bdr[a]],
+  };
+  // [case, where, attribute or element, text, value read (undefined: dropped), the record's kind]
+  const U = 'value.universal';
+  const R = 'value.refused';
+  const CASES = [
+    // cr089-j1: the units, a millimetre at 56.7 twips, truncated; a half-point measure a tenth
+    ['j01', 'spacing', 'before', '10mm', 567, U], ['j02', 'spacing', 'after', '1cm', 567, U], ['j03', 'ind', 'left', '0.5in', 720, U],
+    ['j04', 'spacing', 'before', '36pt', 720, U], ['j05', 'spacing', 'before', '3pc', 720, U], ['j06, pi a pica', 'spacing', 'before', '3pi', 720, U],
+    ['j07, 720.09', 'pgMar', 'left', '12.7mm', 720, U], ['j08, 8391.6 truncated', 'pgSz', 'h', '148mm', 8391, U], ['j08', 'pgSz', 'w', '210mm', 11907, U],
+    ['j09, signed twips', 'ind', 'right', '2cm', 1134, U], ['j10, the sign dropped', 'ind', 'left', '-0.5cm', 283, U],
+    ['j12', 'rPr', 'sz', '24pt', 48, U], ["w:pgMar's top, signed", 'pgMar', 'top', '10mm', 567, U],
+    // cr043-c: the twips sign drop on firstLine, hanging and right; a half-point measure's sign kept
+    ['p01', 'ind', 'firstLine', '-0.5cm', 283, U], ['p02', 'ind', 'hanging', '-0.5cm', 283, U], ['p03', 'ind', 'right', '-0.5cm', 283, U],
+    ['p04, the text lowered', 'rPr', 'position', '-3pt', -6, U], ['position, positive', 'rPr', 'position', '3pt', 6, U],
+    ['position -1mm, 5.67 truncated toward zero (unmeasured)', 'rPr', 'position', '-1mm', -5, U],
+    ['p05', 'spacing', 'before', '.5in', 720, U], ['p06', 'spacing', 'before', '10.mm', 567, U], ['p07', 'spacing', 'before', '+1cm', 567, U],
+    ['p08, p09', 'spacing', 'line', '12pt', 240, U], ['p13, 22.6 truncated', 'rPr', 'sz', '11.3pt', 22, U],
+    ['p14, the sign kept (Word holds 65512)', 'rPr', 'sz', '-12pt', -24, U], ['szCs', 'rPr', 'szCs', '36pt', 72, U], ['kern', 'rPr', 'kern', '8pt', 16, U],
+    ['a tab stop, signed twips', 'tab', 'pos', '1in', 1440, U],
+    ['no minus zero in half-points', 'rPr', 'position', '-0.01pt', 0, U],
+    // exact: in floating point 0.7 * 1440 is 1007.999..., 1.4 * 1440 2015.999...
+    ['0.7in, exact', 'ind', 'left', '0.7in', 1008, U], ['1.4in, exact', 'spacing', 'after', '1.4in', 2016, U], ['2.8in, exact', 'pgSz', 'w', '2.8in', 4032, U],
+    // refused: p12, and forms that aren't a universal measure; and a unit where the attribute isn't a measure
+    ['p12, Word refuses the document', 'rPr', 'sz', '1e1mm', undefined, R], ['10MM', 'spacing', 'before', '10MM', undefined, R],
+    ['10px', 'spacing', 'before', '10px', undefined, R], ['10 mm', 'spacing', 'before', '10 mm', undefined, R],
+    ['a percentage, not a width', 'ind', 'left', '50%', undefined, R], ['abc, as before', 'ind', 'left', 'abc', undefined, R],
+    ["a border's size, not a measure", 'bdr', 'sz', '4pt', undefined, R], ["a page number's start, not a measure", 'pgNumType', 'start', '10mm', undefined, R],
+    // a plain decimal, as before (CR-015)
+    ['a decimal, truncated as before', 'ind', 'left', '720.5', 720, 'value.truncated'],
+  ];
+  for (const [label, where, name, text, expected, kind] of CASES) {
+    const [body, pick] = AT[where](name, text);
+    const { body: b, records } = await read(body);
+    assert.equal(pick(b), expected, `${label}: ${name}="${text}"`);
+    assert.deepEqual(records.map((r) => [r.attribute.localPart, r.text, r.value, r.kind]), [[name === 'pos' ? 'pos' : AT[where] === AT.rPr ? 'val' : name, text, expected, kind]], `${label}: the record`);
+  }
+
+  // Table widths (cr043-d1, cr089-w1): a unit in twips with its sign, type dxa; a percentage in fiftieths of whole percents,
+  // type pct; whatever w:type said. [case, the element's XML, where it is, w, type]
+  const P = 'value.percentage';
+  const tblPr = (inner) => `<w:tbl><w:tblPr>${inner}</w:tblPr><w:tblGrid/></w:tbl>`;
+  const tcPr = (inner) => `<w:tbl><w:tblGrid/><w:tr><w:tc><w:tcPr>${inner}</w:tcPr><w:p/></w:tc></w:tr></w:tbl>`;
+  const WIDTHS = [
+    ['d01', tblPr('<w:tblW w:w="5cm" w:type="dxa"/>'), 2835, 'dxa', U], ['d07, 113.4 truncated', tblPr('<w:tblCellSpacing w:w="2mm" w:type="dxa"/>'), 113, 'dxa', U],
+    ['d03', tblPr('<w:tblInd w:w="1cm" w:type="dxa"/>'), 567, 'dxa', U], ['d05', tblPr('<w:tblCellMar><w:left w:w="5mm" w:type="dxa"/></w:tblCellMar>'), 283, 'dxa', U],
+    ['d04, the sign kept', tblPr('<w:tblInd w:w="-1cm" w:type="dxa"/>'), -567, 'dxa', U], ['d14', tblPr('<w:tblW w:w="-5cm" w:type="dxa"/>'), -2835, 'dxa', U],
+    ['d02', tcPr('<w:tcW w:w="3cm" w:type="dxa"/>'), 1701, 'dxa', U], ['d06', tcPr('<w:tcMar><w:left w:w="5mm" w:type="dxa"/></w:tcMar>'), 283, 'dxa', U],
+    ['d08', '<w:tbl><w:tblGrid/><w:tr><w:trPr><w:gridBefore w:val="1"/><w:wBefore w:w="2cm" w:type="dxa"/></w:trPr><w:tc><w:p/></w:tc></w:tr></w:tbl>', 1134, 'dxa', U],
+    ['d10, pct', tblPr('<w:tblW w:w="5cm" w:type="pct"/>'), 2835, 'dxa', U], ['d11, auto', tblPr('<w:tblW w:w="5cm" w:type="auto"/>'), 2835, 'dxa', U],
+    ['d12, none', tblPr('<w:tblW w:w="5cm"/>'), 2835, 'dxa', U], ['nil (unmeasured)', tblPr('<w:tblW w:w="5cm" w:type="nil"/>'), 2835, 'dxa', U],
+    ['w15, a start margin', tblPr('<w:tblCellMar><w:start w:w="5mm" w:type="pct"/></w:tblCellMar>'), 283, 'dxa', U],
+    ['an integer keeps its type', tblPr('<w:tblW w:w="2835" w:type="pct"/>'), 2835, 'pct', undefined],
+    ['a decimal keeps its type', tblPr('<w:tblW w:w="2835.5" w:type="pct"/>'), 2835, 'pct', 'value.truncated'],
+    ['d09', tblPr('<w:tblW w:w="50%" w:type="pct"/>'), 2500, 'pct', P], ['d13', tcPr('<w:tcW w:w="50%" w:type="pct"/>'), 2500, 'pct', P],
+    ['w01, dxa', tblPr('<w:tblW w:w="50%" w:type="dxa"/>'), 2500, 'pct', P], ['w02, auto', tblPr('<w:tblW w:w="50%" w:type="auto"/>'), 2500, 'pct', P],
+    ['w03, none', tblPr('<w:tblW w:w="50%"/>'), 2500, 'pct', P], ['w04, nil', tblPr('<w:tblW w:w="50%" w:type="nil"/>'), 2500, 'pct', P],
+    ['w05', tblPr('<w:tblW w:w="33.3%" w:type="pct"/>'), 1650, 'pct', P], ['w06', tblPr('<w:tblW w:w="33.339%" w:type="pct"/>'), 1650, 'pct', P],
+    ['w07', tblPr('<w:tblW w:w="-50%" w:type="pct"/>'), -2500, 'pct', P], ['w08', tblPr('<w:tblW w:w="100.0%" w:type="pct"/>'), 5000, 'pct', P],
+    ['w09', tblPr('<w:tblW w:w="+50%" w:type="pct"/>'), 2500, 'pct', P], ['w10', tblPr('<w:tblW w:w=".5%" w:type="pct"/>'), 0, 'pct', P],
+    ['w11', tblPr('<w:tblW w:w="5.%" w:type="pct"/>'), 250, 'pct', P], ['-0.9%, 0, never minus zero (unmeasured)', tblPr('<w:tblW w:w="-0.9%" w:type="dxa"/>'), 0, 'pct', P],
+    ['w13, an indent', tblPr('<w:tblInd w:w="10%" w:type="pct"/>'), 500, 'pct', P],
+    ['a cell margin', tcPr('<w:tcMar><w:end w:w="10%" w:type="dxa"/></w:tcMar>'), 500, 'pct', P],
+    // not a form Word reads: dropped, the type kept
+    ['50 %', tblPr('<w:tblW w:w="50 %" w:type="dxa"/>'), undefined, 'dxa', R], ['50%%', tblPr('<w:tblW w:w="50%%" w:type="dxa"/>'), undefined, 'dxa', R],
+    ['5e1%', tblPr('<w:tblW w:w="5e1%" w:type="dxa"/>'), undefined, 'dxa', R], ['x%', tblPr('<w:tblW w:w="x%" w:type="dxa"/>'), undefined, 'dxa', R],
+    ['5,5%', tblPr('<w:tblW w:w="5,5%" w:type="dxa"/>'), undefined, 'dxa', R], ['5cm%', tblPr('<w:tblW w:w="5cm%" w:type="dxa"/>'), undefined, 'dxa', R],
+    ['5px', tblPr('<w:tblW w:w="5px" w:type="pct"/>'), undefined, 'pct', R],
+  ];
+  for (const [label, body, w, type, kind] of WIDTHS) {
+    const { body: b, records } = await read(body);
+    const widths = findAll(b, (v) => v.TYPE_NAME === 'org_docx4j_wml.TblWidth');
+    assert.equal(widths.length, 1, label);
+    assert.deepEqual([widths[0].w, widths[0].type], [w, type], label);
+    assert.deepEqual(records.map((r) => r.kind), kind ? [kind] : [], `${label}: the record`);
+  }
+
+  // A save writes the integers and the types, and reads again as it was; onOutOfRange as for the same integer written
+  // plainly, on read and on save (D4): w:sz -12pt holds -24, which Word holds as 65512; 1000in in a margin is 1,440,000.
+  // tblInd -1cm, -567, is in Word's range.
+  const SOURCE = '<w:p><w:pPr><w:spacing w:before="10mm" w:after="0.5in" w:line="36pt"/><w:ind w:left="1in" w:hanging="-12pt"/></w:pPr>'
+    + '<w:r><w:rPr><w:position w:val="-3pt"/><w:sz w:val="-12pt"/></w:rPr><w:t>x</w:t></w:r></w:p>'
+    + tblPr('<w:tblW w:w="50%" w:type="dxa"/><w:tblInd w:w="-1cm" w:type="pct"/>')
+    + '<w:sectPr><w:pgSz w:w="210mm" w:h="297mm"/><w:pgMar w:top="1in" w:bottom="1in" w:left="1000in" w:right="0.7in" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+  const rangeOf = (r) => [r.attribute.localPart, r.value, r.wordReads.value, r.wordReads.storage];
+  const onRead = [];
+  const { element: saved } = await read(SOURCE, { onOutOfRange: (r) => onRead.push(rangeOf(r)) });
+  assert.deepEqual(onRead, [['val', -24, 65512, 'uint16'], ['left', 1440000, 63744, 'uint16']], 'on read');
+  const onSave = [];
+  const written = await marshalString({ name: { namespaceURI: W_, localPart: 'document' }, value: saved }, { onOutOfRange: (r) => onSave.push([...rangeOf(r), r.path]) });
+  assert.deepEqual(onSave, [['val', -24, 65512, 'uint16', '/w:document/w:body[1]/w:p[1]/w:r[1]/w:rPr[1]/w:sz[1]/@w:val'],
+    ['left', 1440000, 63744, 'uint16', '/w:document/w:body[1]/w:sectPr[1]/w:pgMar[1]/@w:left']], 'on save, with the path');
+  for (const form of ['<w:spacing w:after="720" w:before="567" w:line="720"/>', '<w:ind w:hanging="240" w:left="1440"/>', '<w:position w:val="-6"/>',
+    '<w:sz w:val="-24"/>', '<w:tblW w:type="pct" w:w="2500"/>', '<w:tblInd w:type="dxa" w:w="-567"/>', '<w:pgSz w:h="16839" w:w="11907"/>',
+    '<w:pgMar w:bottom="1440" w:footer="0" w:gutter="0" w:header="0" w:left="1440000" w:right="1008" w:top="1440"/>']) {
+    assert.ok(written.includes(form), `written: ${form}`);
+  }
+  const again = [];
+  assert.equal(await marshalString(await unmarshalString(written, { onWordReading: (r) => again.push(r) })), written, 'read again, the same');
+  assert.deepEqual(again, [], 'read again, nothing read by rule');
+
+  // A caller's own onInvalidValue comes first, and no type is set; one composing wordInvalidValue gets the type.
+  const own = await read(tblPr('<w:tblW w:w="50%" w:type="dxa"/>'), { onInvalidValue: () => 7 });
+  assert.deepEqual([own.body.content.map(unwrap)[0].tblPr.tblW.w, own.body.content.map(unwrap)[0].tblPr.tblW.type, own.records], [7, 'dxa', []], "a caller's own");
+  const composed = await read(tblPr('<w:tblW w:w="50%" w:type="dxa"/>'), { onInvalidValue: (...a) => wordInvalidValue(...a) });
+  assert.deepEqual([unwrap(composed.body.content[0]).tblPr.tblW.w, unwrap(composed.body.content[0]).tblPr.tblW.type], [2500, 'pct'], "a caller's composing wordInvalidValue");
+  // The same DOM read twice: the note is spent by the first read, so a second read its own way keeps the type.
+  const dom = new DOMParser().parseFromString(doc(tblPr('<w:tblW w:w="50%" w:type="dxa"/>')), 'text/xml');
+  const widthOf = (element) => findAll(unwrap(element), (v) => v.TYPE_NAME === 'org_docx4j_wml.TblWidth')[0];
+  const first = widthOf(await unmarshalNode(dom));
+  const second = widthOf(await unmarshalNode(dom, { onInvalidValue: () => 7 }));
+  assert.deepEqual([first.w, first.type, second.w, second.type], [2500, 'pct', 7, 'dxa'], 'the same element read again its own way: no note left over');
+
+  // The regeneration (D5). Each read with onUnexpectedElement, so a dropped element fails.
+  const NS = `${WNS} xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"`;
+  const strict = { onUnexpectedElement: (e) => assert.fail(`unexpected ${e?.nodeName ?? e}`) };
+  const bare = (s) => s.replace(/ xmlns:\w+="[^"]*"/g, '').replace(/ mc:Ignorable="[^"]*"/g, '');
+  const whole = async (xml, inner) => {
+    const value = await unmarshalString(xml, strict);
+    const out = bare(await marshalString(value));
+    assert.ok(out.includes(inner), `written whole: ${inner}\n${out}`);
+    assert.equal(bare(await marshalString(await unmarshalString(await marshalString(value), strict))), out, 'read again, the same');
+    return unwrap(value);
+  };
+  // A cell's w:start and w:end (cr089-w2, c07 to c10), beside w:left and w:right: the model holds both.
+  const margins = '<w:tcMar><w:left w:w="280" w:type="dxa"/><w:start w:w="560" w:type="dxa"/><w:right w:w="420" w:type="dxa"/><w:end w:w="840" w:type="dxa"/></w:tcMar>';
+  const cell = await whole(`<w:document ${NS}><w:body>${tcPr(margins)}</w:body></w:document>`, '<w:start w:type="dxa" w:w="560"/>');
+  const tcMar = findAll(cell, (v) => v.TYPE_NAME === 'org_docx4j_wml.TcMar')[0];
+  assert.deepEqual([tcMar.left.w, tcMar.start.w, tcMar.right.w, tcMar.end.w, tcMar.start.PARENT === tcMar], [280, 560, 420, 840, true], "a cell's margins");
+  // CR-091's mc:AlternateContent in run properties (an emoji run's fonts), typed and kept; nothing selects its branch here.
+  const emoji = '<mc:AlternateContent><mc:Choice Requires="w14"><w:rFonts w:ascii="Segoe UI Emoji" w:hAnsi="Segoe UI Emoji"/></mc:Choice><mc:Fallback><w:rFonts w:ascii="Calibri"/></mc:Fallback></mc:AlternateContent>';
+  const emojiRun = await whole(`<w:document ${NS}><w:body><w:p><w:r><w:rPr>${emoji}<w:b/></w:rPr><w:t>x</w:t></w:r></w:p></w:body></w:document>`, `<w:rPr>${emoji}<w:b/></w:rPr>`);
+  const rPr = findAll(emojiRun, (v) => v.TYPE_NAME === 'org_docx4j_wml.RPr')[0];
+  assert.deepEqual([rPr.alternateContent.TYPE_NAME, rPr.alternateContent.PARENT === rPr], ['org_docx4j_mce.AlternateContent', true], "a run's properties' mc:AlternateContent");
+  // A math run's w:del in its w:ins (round mathrev-w1, section 3.4): 0.9.1 refused the part.
+  const D = ' w:date="2026-12-20T00:00:00Z"';
+  const mathRun = await whole(`<w:document ${NS}><w:body><w:p><m:oMathPara><m:oMath><m:r><m:t>x+</m:t></m:r><m:r><w:ins w:id="1" w:author="A"${D}><w:del w:id="2" w:author="B"${D}><m:t>y</m:t></w:del></w:ins></m:r></m:oMath></m:oMathPara></w:p></w:body></w:document>`,
+    `<m:r><w:ins w:id="1" w:author="A"${D}><w:del w:id="2" w:author="B"${D}><m:t>y</m:t></w:del></w:ins></m:r>`);
+  const [outer, inner] = findAll(mathRun, (v) => v.TYPE_NAME === 'org_docx4j_wml.CTMathRunTrackChange');
+  assert.deepEqual([outer.author, inner.author, inner.PARENT === outer], ['A', 'B', true], "a math run's nested w:del, a CTMathRunTrackChange in its w:ins");
+  // An equation structure's w:del in its m:ctrlPr's w:ins (round mathrev-w2, section 3.5; S1 and S2 of docx4j's
+  // MathStructureNestedRevisionTest, Word's re-saves): 0.9.1 dropped it, so the structure read as inserted.
+  const RPR = '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>';
+  const DATE = ' w:date="2026-12-22T00:00:00Z"';
+  const insDel = (id, c) => `<w:ins w:id="${id}" w:author="Probe B"${DATE}><w:del w:id="${id + 1}" w:author="Probe A"${DATE}>${c}</w:del></w:ins>`;
+  const mr = (t) => `<m:r>${RPR}<m:t>${t}</m:t></m:r>`;
+  const structure = (num, den) => `<w:document ${NS}><w:body><w:p><w:r><w:t xml:space="preserve">Case: </w:t></w:r><m:oMath>${mr('q=')}<m:f><m:fPr><m:ctrlPr>${insDel(5, RPR)}</m:ctrlPr></m:fPr><m:num>${num}</m:num><m:den>${den}</m:den></m:f></m:oMath></w:p></w:body></w:document>`;
+  const ctrlPr = `<m:ctrlPr>${insDel(5, RPR)}</m:ctrlPr>`;
+  for (const [label, xml] of [['S1', structure(`<m:r>${insDel(7, `${RPR}<m:t>a</m:t>`)}</m:r>`, `<m:r>${insDel(9, `${RPR}<m:t>b</m:t>`)}</m:r>`)], ['S2', structure(mr('a'), mr('b'))]]) {
+    const value = await whole(xml, ctrlPr);
+    const ctrl = findAll(value, (v) => v.TYPE_NAME === 'org_docx4j_math.CTCtrlPr')[0];
+    const ins = ctrl.ins;
+    assert.deepEqual([ins.TYPE_NAME, ins.author, ins.rPr, ins.del.TYPE_NAME, ins.del.author, ins.del.PARENT === ins, ins.del.rPr.TYPE_NAME],
+      ['org_docx4j_wml.CTRPrChange', 'Probe B', undefined, 'org_docx4j_wml.CTRPrChange', 'Probe A', true, 'org_docx4j_wml.CTRPrChange.RPr'],
+      `${label}: the structure's nested w:del, a CTRPrChange in its w:ins, which holds no w:rPr of its own (CR-025 section 8)`);
+  }
+
+  console.log(`CR-025: ${CASES.length} measures and ${WIDTHS.length} widths read as Word reads them, exactly; WORD_MEASURES ${schema}; the regeneration's elements read and written whole`);
+}

@@ -16,7 +16,8 @@ facade's `onMisplaced` reports and the builders refuse with), `branches.mts` (CR
 gives a `w:sdt` directly in a kept `mc` branch, which the facade answers jsonix-CR-014's `wildcardTypeInfo` with), `understood.mts` (CR-021: docx4j's published understood set, which `mcBranchOf` selects by), `parse.mts` (CR-023, internal: `parseXml` and the check for a browser's `parsererror` document), `repeated.mts` (CR-022, internal but `wordOverwritten`: the pairs a repeated child is joined or merged in, as Word reads them, which the facade answers jsonix-CR-016's `onOverwrittenElement` with), `helpers/wml.mts` (per-type docx4j decisions,
 compiler CR-007; Word 365's colour reading, `WORD_COLOR_NAMES`/`wordColor`, CR-013; Word's highlight palette and the
 highlight Word stores for a colour Office JS writes, `highlightNameForColor`, CR-014; Word's storage of each integer
-attribute and what it reads, `WORD_INTEGER_STORAGE`/`wordIntegerReading`, CR-016) and `builders/wml.mts` (CR-002: `wml` fragments, text sugar, the run mapping,
+attribute and what it reads, `WORD_INTEGER_STORAGE`/`wordIntegerReading`, CR-016; the attributes Word reads a unit in,
+`WORD_MEASURES`, CR-025) and `builders/wml.mts` (CR-002: `wml` fragments, text sugar, the run mapping,
 `textOf`, `runItemsOf`, content controls, rows and cells, inline pictures, the `w:rPrChange` element
 list, `walkAll` and `mcBranchOf` (CR-003 phase A and section 3.8), traversal; imports the helpers, never the reverse). The runtime is
 [`@docx4j/jsonix`](https://github.com/plutext/jsonix) 3.13.0+ (on/off booleans, jsonix-CR-007; base64Binary in strict mode, 3.4.2; the unmarshal-side `onElement` CR-011 records through, jsonix-CR-008, 3.5.0; `onInvalidValue`, which CR-013's Word reading goes through, jsonix-CR-010, 3.7.0; the marshal-side `onAttributeValue` and `omitElement` CR-013's save normaliser goes through, jsonix-CR-011, 3.8.0; `strictIntegers`, which CR-015's phase 2 passes, jsonix-CR-012, 3.9.0; `onUnexpectedText`, which CR-017's `'#text'` read report goes through, jsonix-CR-013, 3.10.0; `wildcardTypeInfo`, through which CR-018 types a branch's content control at its host's level, jsonix-CR-014, 3.11.0; `onUnexpectedElement` skipping an element a list can't hold, which core-ts's floor needs, jsonix-CR-015, 3.12.0; `onOverwrittenElement`, through which CR-022 reads a repeated child as Word does, jsonix-CR-016, 3.13.0). This is the counterpart of docx4j's
@@ -31,7 +32,7 @@ anything needing parts or relationships belongs there.
 npm ci              # typescript, esbuild, @xmldom/xmldom and the @docx4j/jsonix runtime, as locked in package-lock.json (committed)
 npm run build       # tsc -p tsconfig.build.json: src/ -> dist/ (index, helpers/wml, builders/wml: .mjs and .d.mts)
 npm run typecheck   # tsc --strict, noEmit, over modules/*.d.ts, modules/*.d.mts, src/, test/*.ts
-npm test            # build, the nodenext consumer check, then test/smoke.mjs, fidelity.mjs, word365.mjs, word365-integers.mjs, word365-ranges.mjs, word365-understood.mjs, word365-repeated.mjs, bundle.mjs
+npm test            # build, the nodenext consumer check, then test/smoke.mjs, fidelity.mjs, word365.mjs, word365-integers.mjs, word365-ranges.mjs, word365-understood.mjs, word365-repeated.mjs, word365-measures.mjs, bundle.mjs
 node test/smoke.mjs # the single runtime test, when dist/ is already built
 npm pack --dry-run  # ships dist/, modules/, LICENSE, NOTICE, README.md, package.json only
 ```
@@ -60,7 +61,7 @@ take `mc:Choice` branches, so it sees what the smoke cannot. 0.1.5 (2026-09-20) 
 that check and regressed every pptx/xlsx with an equation in a text body (`a14:m` admitted, `a:rPr`
 unknown to OMML's `CT_R`), while core-ts 0.1.0's `^0.1.1` range pulled it into fresh installs.
 
-There are ten tests and no test framework:
+There are eleven tests and no test framework:
 
 - `test/smoke.mjs` (runtime, plain `node:assert`) unmarshals `test/fixtures/document.xml` through the facade and checks `TYPE_NAME`,
   `PARENT`, `deepCopy` (children re-linked, the copy's own `PARENT` unset), a marshal round trip, the
@@ -138,6 +139,13 @@ There are ten tests and no test framework:
   CR-026's block checks that from `wml()`'s `preprocess` hook `lookupNamespaceURI` resolves the table's prefixes under each wrapper
   and for a global element, an `mc:Choice`'s `Requires` too, and that the DOM declares `w` once. Its other half, a mark's `w:rFonts`
   merged, is in CR-022's block.
+  CR-025's block holds `WORD_MEASURES` to the context (47 integer attributes in 20 classes) and, when `../docx4j` is checked out, to
+  `wml.xsd`'s measure attributes, each by its type's rule; and the lookup through a base type. It reads the rounds' cases as docx4j's
+  `LenientIntegerTest` holds them: each unit and sign rule, `0.7in` as 1008 (exact, not floating point), the forms Word refuses, a unit
+  where the attribute isn't a measure, and each width under each `w:type`, with the record's kind. It checks a save's integers and types,
+  `onOutOfRange` on read and on save, a caller's own `onInvalidValue` (no type) and one composing `wordInvalidValue` (the type), the note
+  spent by its read; and the regeneration's elements read and written whole: a cell's `w:start` and `w:end`, an `mc:AlternateContent` in
+  run properties, a math run's `w:del` in its `w:ins`, and S1 and S2's structure `w:del` in its `m:ctrlPr`'s `w:ins`, with their `PARENT`.
 - `test/readme-examples.ts` (compile-only, via `typecheck`) holds the README snippets against
   minimal Office JS stubs. Change a README example and this file together.
 - `test/fidelity.mjs` (runtime, CR-004 phases A and B) unmarshals and marshals **341 parts** Office 365
@@ -213,6 +221,16 @@ There are ten tests and no test framework:
   comments and a header's text box (`test/fixtures/notes-comments-probe/`, 32 files), with the three files Word repairs stated. Then
   docx4j's round reparts-w1's `rp7-tracked` (`test/fixtures/reparts-w1/`), each case's properties against Word's save: T5 and T6 (a
   mark's `w:rFonts` twice, CR-026) equal, T1 to T4 (a tracked original's list) stated.
+- `test/word365-measures.mjs` (runtime, CR-025) reads the eight Word rounds behind docx4j 17.3.8's universal measures, widths and cell
+  margins and its nested math revisions (`test/fixtures/cr025-probe/`, 128 jobs, each main part beside Word's save, a `manifest.json`
+  of SHA-256s the test checks, copied under docx4j-76's and docx4j-python's leave).
+  - **Units and widths** (cr089-j1, cr089-w1, cr043-c, cr043-c2, cr043-d1): each value read by rule must be the value Word's save
+    writes at the same path, a width's type too, and so must this package's save: 130 equal. Stated, strict both ways: `w13`'s
+    percentage indent, which Word ignores, and `w15`'s 108-twip start, Word's default, witnessed by its `w:tblInd`. `p14`'s -24 Word
+    stores as 65512, checked against `onOutOfRange`'s report. Where Word refused the file (`p11`, `p12`), each value is refused.
+  - **Cell margins** (cr089-w2): saved as read, the sides compared by name, with Word's `w:left`/`w:right` the source's start/end.
+  - **Math** (mathrev-w1, mathrev-w2): each probe and each Word save reads with nothing unexpected and saves canonically equal. Its
+    12 nested run and 9 nested structure revisions are typed, with their `PARENT`.
 - `test/bundle.mjs` (runtime, CR-005) bundles an `import` consumer and a `require()` consumer with
   esbuild, so a bundle takes the registry's mappings and no more; its ESM consumer reads and writes
   `o:gfxdata` in strict mode (base64Binary, jsonix 3.4.2).
@@ -229,7 +247,8 @@ cost consumers nothing, since `files` ships `dist/` and `modules/` only.
 
 `typecheck` has `skipLibCheck: false` and includes every generated `.d.ts`, so it is also the check
 that a regeneration's declarations compile; `lib` includes `dom` because the runtime typings need
-`Node`/`Document`.
+`Node`/`Document`, and `es2020.bigint` for CR-025's exact arithmetic (`BigInt()` calls, since the `es2019` target has no
+`BigInt` literals; nothing `BigInt` is in a public declaration).
 
 ## Layout and rules
 
@@ -301,7 +320,8 @@ rule (Windows' integer HLS hue sectors, a dark bound, grey bands) with check 62'
 CR-015 (phase 1 implemented 2026-10-26) has `wordInvalidValue` read a refused value of any integer attribute of Word's
 own mappings as Word 365 does, measured by docx4j CR-065's shared probe:
 - Word's form (`[+-]?(digits[.digits]|.digits)`, untrimmed) gives its integer part, truncated toward zero;
-- any other form, which makes Word refuse the whole document, is dropped;
+- any other form in an attribute that isn't a measure, which makes Word refuse the whole document, is dropped (in a measure, a
+  unit form is read, CR-025);
 - both are reported as `'value.truncated'` or `'value.refused'`.
 
 Its normaliser also leaves out an empty `w:rsid*` on save. Phase 2 (implemented the same day) passes jsonix-CR-012's
@@ -401,6 +421,27 @@ CR-024 (implemented 2026-11-27, through the editor's ED-015 P4; released in 0.9.
 linear in the part. `onMisplaced`'s path is found at a container's first report, not as each container is opened. One `pathsOf()` memo
 per marshal (each element's path and its position among same-named siblings) serves `onMisplaced`, `onNormalised` and
 `onOutOfRange`. A save with nothing reported finds no path; every report and saved byte is unchanged.
+
+CR-025 (implemented 2026-12-23, D1 to D6 as decided; Jason: "build CR-025") reads a measure with a unit, and a table width in percent, as
+Word 365 reads them (docx4j 17.3.8's `LenientInteger`, from five Word rounds, CR-089 section 8 U8), and regenerates `modules/` from docx4j
+`c8c09a13d`:
+- **The attributes:** `helpers/wml`'s `WORD_MEASURES`, the 47 docx4j's `wml.xsd` types `ST_TwipsMeasure`, `ST_SignedTwipsMeasure`,
+  `ST_SignedHpsMeasure`, `ST_MeasurementOrPercent` or `CT_HpsMeasure/@w:val`, by class and property, looked up through base types.
+- **The reading:** in `wordInvalidValue` (`wordMeasure`), a universal measure only on a text ending in a letter, a percentage only on
+  one ending in `%`, else `wordInteger` as before. A millimetre is 56.7 twips; the product is taken on the digits in `BigInt`, in
+  tenths of a twip, and truncated, so `0.7in` is 1008, not floating point's 1007. A twips measure's minus sign is dropped, as Word drops
+  it (WD-005, Jason's choice); a half-point measure's and a width's kept. A percentage is whole percents times 50.
+- **A width's type (D2):** `wordInvalidValue` notes `dxa` or `pct` against the source element (`widthTypes`, a module `WeakMap`); the
+  facade's composed unmarshal `onElement` sets `type` from it, before the caller's, and spends the note. A caller replacing
+  `wordInvalidValue` gets no type; one composing it does.
+- **The record (D3):** `WordReading['kind']` gains `'value.universal'` and `'value.percentage'`. `onOutOfRange` is unchanged (D4).
+- **The regeneration (D5):** `TcMar` gains `start` and `end`, `RPr` and `ParaRPr` CR-091's `alternateContent`, a math run's `w:ins`
+  holds a `w:del` (`CTMathRunTrackChange`), and `CTRPrChange` a `del` (a structure's `m:ctrlPr`). `el.ins` and `el.del` no longer set
+  `TYPE_NAME`. `CTRPrChange.rPr` stays required in the type, though undefined in Word's nested form (CR-025 section 8).
+- **The gate:** every fidelity hash identical to 0.9.1's tarball; ten mutants of `dist/index.mjs` each caught (the sign either way,
+  1440/25.4, the type left, a percentage's fraction kept, floating point, the note unspent, no base-type walk, a percentage outside a
+  width, the kind). D6 (a): `test/word365-measures.mjs` holds the eight rounds' parts against Word's saves (`test/fixtures/cr025-probe/`,
+  copied the same day under docx4j-76's and docx4j-python's leave), and catches the five rule mutants Word measured.
 
 CR-026 (implemented 2026-12-21, items 1 and 3 of core-ts CR-034's follow-ups; Jason: "do items 1 and 3") merges a paragraph mark's
 `w:rFonts` given twice, as a run's (`MERGED_IN`'s `ParaRPr` entry; docx4j's round reparts-w1, T6), and has `wml()` copy a fragment's

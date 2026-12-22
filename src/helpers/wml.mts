@@ -354,6 +354,59 @@ export function wordIntegerReading(typeName: string, property: string, value: nu
 }
 
 /**
+ * The rule a measure attribute reads a unit or a percentage by (CR-025): `'twips'` and `'halfPoints'` a universal
+ * measure (`10mm`, `0.5in`, `36pt`), `'width'` that or a percentage (`50%`).
+ */
+export type WordMeasure = 'twips' | 'halfPoints' | 'width';
+
+/**
+ * Each attribute Word 365 reads a universal measure in, by `TYPE_NAME` and property (the attribute's local name), as
+ * `WORD_INTEGER_STORAGE` is keyed (CR-025 section 4.1): every attribute docx4j's `wml.xsd` types `ST_TwipsMeasure`
+ * (30) or `ST_SignedTwipsMeasure` (14), as `'twips'`; `ST_SignedHpsMeasure` (1) and `CT_HpsMeasure/@w:val` (1), as
+ * `'halfPoints'`; and `ST_MeasurementOrPercent` (`CT_TblWidth/@w:w`), as `'width'`. 47 attributes in 20 classes, the
+ * ones docx4j's `bindings.xjb` routes to `LenientInteger.parseMeasure` and `parseWidth`. A class's subtypes read as it
+ * does. The generated mapping can't give the set: it types each of these `Integer` or `UnsignedLong`, as it does a
+ * count or an id.
+ *
+ * The facade's `wordInvalidValue` reads them as Word 365 does (Word 16.0.20326.20318, rounds cr089-j1, cr043-c,
+ * cr043-d1, cr089-w1 and cr089-w2, docx4j CR-089 section 8 U8):
+ * - **A universal measure**, `[+-]?(digits[.digits]|.digits)` and `mm`, `cm`, `in`, `pt`, `pc` or `pi`, matched whole:
+ *   a millimetre at 56.7 twips (not 1440/25.4), a centimetre at 567, an inch at 1,440, a point at 20, a pica at 240,
+ *   the product truncated toward zero (`148mm` is 8391); a half-point measure a tenth of that (`11.3pt` is 22).
+ * - **The sign: dropped in `'twips'`, deliberately.** Word lays out `w:ind w:left="-0.5cm"` at +283 twips (its defect
+ *   WD-005), where ECMA-376 reads -283. This package reads what Word shows, as docx4j does (Jason, 2026-11-29: "follow
+ *   Word's dropped sign"); don't "fix" it to the standard. A negative integer keeps its sign: only a unit form loses it.
+ *   Kept in `'halfPoints'` (`w:position "-3pt"` is -6) and `'width'` (`w:tblInd "-1cm"` is -567).
+ * - **A width's percentage**, `N%`, is its whole percents times 50, its sign kept (`33.3%` is 1650, `-50%` -2500).
+ * - **Its type:** a width read from a unit is `dxa`, and one read from a percentage `pct`, whatever `w:type` said.
+ *
+ * Not `WORD_INTEGER_STORAGE`'s set: that one holds what Word's storage was measured for, with a page number's start,
+ * a text scale and a border's size, which take no unit, and without a numbering level's `w:legacy`.
+ */
+export const WORD_MEASURES: Readonly<Record<string, Readonly<Record<string, WordMeasure>>>> = {
+  'org_docx4j_wml.CTTwipsMeasure': { val: 'twips' },
+  'org_docx4j_wml.CTSignedTwipsMeasure': { val: 'twips' },
+  'org_docx4j_wml.CTFitText': { val: 'twips' },
+  'org_docx4j_wml.CTHeight': { val: 'twips' },
+  'org_docx4j_wml.CTTabStop': { pos: 'twips' },
+  'org_docx4j_wml.CTFramePr': { w: 'twips', h: 'twips', x: 'twips', y: 'twips', hSpace: 'twips', vSpace: 'twips' },
+  'org_docx4j_wml.PPrBase.Spacing': { before: 'twips', after: 'twips', line: 'twips' },
+  'org_docx4j_wml.PPrBase.Ind': { left: 'twips', right: 'twips', start: 'twips', end: 'twips', firstLine: 'twips', hanging: 'twips' },
+  'org_docx4j_wml.CTObject': { dxaOrig: 'twips', dyaOrig: 'twips' },
+  'org_docx4j_wml.CTLineNumber': { distance: 'twips' },
+  'org_docx4j_wml.CTColumn': { w: 'twips', space: 'twips' },
+  'org_docx4j_wml.CTColumns': { space: 'twips' },
+  'org_docx4j_wml.SectPr.PgSz': { w: 'twips', h: 'twips' },
+  'org_docx4j_wml.SectPr.PgMar': { top: 'twips', bottom: 'twips', left: 'twips', right: 'twips', header: 'twips', footer: 'twips', gutter: 'twips' },
+  'org_docx4j_wml.TblGridCol': { w: 'twips' },
+  'org_docx4j_wml.CTTblPPr': { leftFromText: 'twips', rightFromText: 'twips', topFromText: 'twips', bottomFromText: 'twips', tblpX: 'twips', tblpY: 'twips' },
+  'org_docx4j_wml.Lvl.Legacy': { legacySpace: 'twips', legacyIndent: 'twips' },
+  'org_docx4j_wml.HpsMeasure': { val: 'halfPoints' },
+  'org_docx4j_wml.CTSignedHpsMeasure': { val: 'halfPoints' },
+  'org_docx4j_wml.TblWidth': { w: 'width' },
+};
+
+/**
  * Whether a latent style exception is a quick-format style, falling back to the latent styles'
  * `defQFormat` when the exception does not say (docx4j `LsdException.isQFormat()`). The fallback
  * requires `PARENT`, i.e. unmarshalling with `parentPointers: true`.

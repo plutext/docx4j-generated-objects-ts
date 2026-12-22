@@ -266,7 +266,8 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
   read it as Word 365 does, in every integer attribute of Word's own mappings: the integer part,
   truncated toward zero (`259`, `141`, `-120.5` as `-120`). Word reads a sign, digits and a fraction
   (`+240.5`, `240.`, `.5`). For any other form it refuses the whole document: whitespace around the
-  value, a comma, hex, an exponent, letters. Such a value is dropped, so the part loads. `onWordReading`
+  value, a comma, hex, an exponent, and letters in an attribute that isn't a measure (a measure's units
+  are read, CR-025). Such a value is dropped, so the part loads. `onWordReading`
   receives each value read this way, as `'value.truncated'` or `'value.refused'` (and `""`, read as 0,
   as `'value.kept.invalid'`). So that every form reaches these rules, the facade passes the runtime's
   `strictIntegers` (`@docx4j/jsonix` 3.9.0); a caller's own `onInvalidValue` keeps the runtime's
@@ -283,6 +284,17 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
   docx4j CR-066's round 5 measured it, which `test/word365-ranges.mjs` reads against Word's saves. The
   builders throw a `RangeError` for a table or cell width outside 0 to 32767 twips, and for a run size
   outside 0 to 32767.5 points.
+- **A measure with a unit, a width in percent** (CR-025): Word 365 reads `w:pgMar w:left="10mm"`,
+  `w:sz w:val="36pt"` and `w:tblW w:w="50%"`, where 0.9.1 dropped each and a save left the attribute out. The facade
+  reads a universal measure (a number and `mm`, `cm`, `in`, `pt`, `pc` or `pi`) in the 47 twips, half-point and
+  table-width attributes of docx4j's `wml.xsd` (`helpers/wml`'s `WORD_MEASURES`), as Word does: a millimetre at
+  Word's 56.7 twips, truncated, in exact arithmetic (`148mm` is 8391, `0.7in` 1008); a half-point measure a tenth
+  (`11.3pt` is 22). Word drops the minus sign in a twips measure (`w:ind w:left="-0.5cm"` is 283, laid out as
+  positive) and keeps it in a half-point measure and a width; this package reads what Word shows. A table width's
+  percentage is its whole percents times 50 (`33.3%` is 1650), and a width read from a unit or a percentage takes
+  the type `dxa` or `pct`, whatever `w:type` said. `onWordReading` receives each as `'value.universal'` or
+  `'value.percentage'`; a form Word refuses (`10MM`, `10px`, `50 %`) is still `'value.refused'`. A save writes the
+  integers, as Word's does. The rules are docx4j 17.3.8's, from five Word rounds.
 - **A misplaced child** (CR-017): a run straight in a cell, a table in a paragraph, a string in a run. Word
   refuses most such files outright and repairs the rest silently (core-ts's check 72). TypeScript's
   declarations refuse each at compile time, but a JavaScript caller, a cast or a mismatched `{ name, value }`
@@ -397,8 +409,8 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
 - **`@docx4j/generated-objects-ts/helpers/wml`** (`src/helpers/wml.mts`): Word's highlight palette (`HIGHLIGHT_COLORS`,
   docx4j's `Highlight` table since 17.3.5), `highlightNameForColor` (the highlight Word stores for a colour Office JS
   writes), `isQFormat` (via `PARENT`), `isCustomStyle`, `WORD_COLOR_NAMES` / `wordColor`, a colour value as Word
-  365 reads it (docx4j's `WordColorValues`), and `WORD_INTEGER_STORAGE` / `wordIntegerReading`, what Word reads for an
-  integer attribute's value (CR-016).
+  365 reads it (docx4j's `WordColorValues`), `WORD_INTEGER_STORAGE` / `wordIntegerReading`, what Word reads for an
+  integer attribute's value (CR-016), and `WORD_MEASURES`, the attributes Word reads a unit in (CR-025).
 - **`@docx4j/generated-objects-ts/builders/wml`** (`src/builders/wml.mts`): `wml` fragments, `p` / `r` / `t` / `tbl`,
   the run mapping, `tr` / `tc`, `inlinePicture`, `sdt` / `sdtPr` / `sdtProperty` / `sdtKindOf` for
   content controls, `rPrToElements` / `rPrFromElements`, `walkAll`, `mcBranchOf`, `UNDERSTOOD_NAMESPACES`, `textOf`,

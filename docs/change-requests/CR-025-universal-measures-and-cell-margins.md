@@ -1,9 +1,10 @@
 # CR-025: Universal measures, percentage widths and a cell's start and end margins, read as Word reads them
 
-**Status:** Decided 2026-12-23 (Jason: "decisions as recommended"), D1 to D4 and D6 as recommended. D5 was decided 2026-12-22
-(Jason: "yes, regenerate CR-025 from c8c09a13d"): the regeneration is from docx4j `c8c09a13d`, which adds a math run's and an
-equation structure's nested `w:del`. Proposed 2026-11-29, revised 2026-12-21 and 2026-12-22, and amended 2026-12-23 after a review of
-the recommendations. Committed at Jason's word ("commit CR-025 and CR-026"). Nothing is built.
+**Status:** Implemented 2026-12-23 (Jason: "build CR-025"), D1 to D6: D6 (b), the rounds' cases in the smoke, and D6 (a), the rounds'
+files beside Word's saves as fixtures, copied the same day under docx4j-76's and docx4j-python's leave. Decided 2026-12-23 (Jason:
+"decisions as recommended"), D1 to D4 and D6 as recommended; D5 decided 2026-12-22 (Jason: "yes, regenerate CR-025 from c8c09a13d"):
+the regeneration is from docx4j `c8c09a13d`, which adds a math run's and an equation structure's nested `w:del`. Proposed 2026-11-29,
+revised 2026-12-21 and 2026-12-22, and amended 2026-12-23 after a review of the recommendations.
 **Requested by:** Jason, 2026-11-29, through docx4j-core-ts. core-ts asked "Should I ask the objects session to propose (1) ...?",
 Jason answered "do it", and core-ts relayed it the same day. The portfolio had routed docx4j CR-089 phase 5's two items here earlier that
 day, at docx4j-76's request.
@@ -235,6 +236,9 @@ on the digits, in `BigInt`, since a value's digits are unbounded:
 
 So `0.7in` is 7 × 14,400 / 100 = 1008, `148mm` is 148 × 567 / 10 = 8391, and `11.3pt` in half-points is 113 × 200 / 1,000 = 22.
 
+`BigInt` needs the `es2020.bigint` lib, which `tsconfig.json` and `tsconfig.build.json` gain. The target stays `es2019`, which has no
+`BigInt` literals, so the code calls `BigInt()`. Nothing `BigInt` is in a public declaration, so a consumer's settings don't change.
+
 For every other integer attribute, nothing changes.
 
 `WORD_NUMBER`'s comment is corrected: Word refuses letters in an integer attribute that isn't a measure, and reads a unit form in one
@@ -260,7 +264,8 @@ as Word does whatever `w:type` said.
 
 ### 4.5 The regeneration (D5)
 
-From docx4j `c8c09a13d` and compiler `a314237` (jar 3.0.0), as `generate.md` says.
+From docx4j `c8c09a13d` and compiler `a314237` (jar 3.0.0), as `generate.md` says. The repository's regeneration (2026-12-23) changed
+exactly the eight files below and is identical to the 2026-12-22 dry run's.
 
 Dry runs, each in a clone of `d05fd63`:
 - **2026-11-29:** a generation from `f960df59e`, the last regeneration's input, reproduced `modules/` exactly.
@@ -328,15 +333,32 @@ None of the fidelity parts holds any of the four.
     section 3.4), read and written whole. The nested `w:del` is typed `CTMathRunTrackChange`, with `PARENT` its `w:ins`.
   - A structure's `w:del` in its `m:ctrlPr` `w:ins` (S1 and S2 of docx4j's `MathStructureNestedRevisionTest`, section 3.5), read and
     written whole, and the same read again. The nested `w:del` is typed `CTRPrChange`, with `PARENT` its `w:ins`.
-- **`test/word365-measures.mjs`:** the rounds' parts against Word's saves, if D6 (a), once the owners' leave arrives. It joins
-  `package.json`'s `test` script, and CLAUDE.md's list and count of tests.
-- **Unchanged:** the full suite, and the 341 fidelity hashes, against 0.9.1's tarball.
-- **Mutants** of `dist/index.mjs`, each to be caught:
+- **`test/word365-measures.mjs`** (D6 (a), 2026-12-23): the eight rounds' parts against Word's saves, `test/fixtures/cr025-probe/`.
+  It covers 128 jobs, copied under docx4j-76's leave (cr089-j1, cr089-w1, cr089-w2, mathrev-w1, mathrev-w2) and docx4j-python's
+  (cr043-c and cr043-c2's `p01` to `p14`, cr043-d1). It joins `package.json`'s `test` script, and CLAUDE.md's list and count of tests.
+  - **Each value read by rule:** 136 in all, and 130 are the value Word's save writes at the same path, a width's type too, and this
+    package's save writes the same.
+  - **Stated, strict both ways:**
+    - `w13`: a `w:tblInd` of `10%`, read as 500 `pct`, as docx4j reads it. Word ignores a percentage indent and writes its own.
+    - `w15`: a cell margin's start of `5.40pt`, 108 twips. That is Word's default, which its save leaves out; its `w:tblInd` of 108
+      shows the reading.
+  - **`p14`:** `-12pt` in `w:sz`, held as -24. Word stores it as 65512, which `onOutOfRange` reports (D4).
+  - **`p11` and `p12`,** which Word refused to open: each value is dropped and recorded as refused.
+  - **cr089-w2's 20 cell margins:** saved as read, their sides compared by name. Word's save holds each start as `w:left` and each end
+    as `w:right`.
+  - **The math rounds:** the probes and Word's saves read with nothing unexpected and save canonically equal, and Word's 12 nested run
+    and 9 nested structure revisions are typed.
+  - **Mutants:** the five rule mutants below that Word measured are caught here too. Floating point isn't: no round's value differs in
+    it (section 4.2).
+- **Unchanged:** the full suite, and the 341 fidelity hashes, against 0.9.1's tarball. Both held on 2026-12-23.
+- **Mutants** of `dist/index.mjs`, each caught by the smoke (2026-12-23):
   - the sign kept in twips, or dropped in half-points;
   - 1440/25.4 for mm;
   - a width's type left;
   - a percentage's fraction kept;
-  - the product taken in floating point (`0.7in` must read 1008).
+  - the product taken in floating point (`0.7in` must read 1008);
+  - and four more: the note left unspent after its read, the lookup without its base types, a percentage read outside a width, and
+    the record's kind left out.
 - **Docs:**
   - `CLAUDE.md`: the smoke's block and a CR-025 paragraph. CR-015's paragraph says "any other form ... is dropped"; it gains "in an
     attribute that isn't a measure".
