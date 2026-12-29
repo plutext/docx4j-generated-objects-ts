@@ -366,8 +366,55 @@ export const org_docx4j_wml = {
       localName: 'CTCnf',
       typeName: 'CT_Cnf',
       propertyInfos: [{
+          name: 'evenHBand',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'evenVBand',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'firstColumn',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'firstRow',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'firstRowFirstColumn',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'firstRowLastColumn',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'lastColumn',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'lastRow',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'lastRowFirstColumn',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'lastRowLastColumn',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'oddHBand',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
+          name: 'oddVBand',
+          typeInfo: 'org_docx4j_sharedtypes.STOnOff',
+          type: 'attribute'
+        }, {
           name: 'val',
-          required: true,
           type: 'attribute'
         }]
     }, {
@@ -1493,6 +1540,9 @@ export const org_docx4j_wml = {
           name: 'algIdExtSource',
           type: 'attribute'
         }, {
+          name: 'algorithmName',
+          type: 'attribute'
+        }, {
           name: 'cryptAlgorithmClass',
           typeInfo: '.STAlgClass',
           type: 'attribute'
@@ -1540,8 +1590,20 @@ export const org_docx4j_wml = {
           typeInfo: 'Base64Binary',
           type: 'attribute'
         }, {
+          name: 'hashValue',
+          typeInfo: 'Base64Binary',
+          type: 'attribute'
+        }, {
           name: 'salt',
           typeInfo: 'Base64Binary',
+          type: 'attribute'
+        }, {
+          name: 'saltValue',
+          typeInfo: 'Base64Binary',
+          type: 'attribute'
+        }, {
+          name: 'spinCount',
+          typeInfo: 'Integer',
           type: 'attribute'
         }]
     }, {
@@ -5727,6 +5789,9 @@ export const org_docx4j_wml = {
           name: 'algIdExtSource',
           type: 'attribute'
         }, {
+          name: 'algorithmName',
+          type: 'attribute'
+        }, {
           name: 'cryptAlgorithmClass',
           typeInfo: '.STAlgClass',
           type: 'attribute'
@@ -5760,6 +5825,10 @@ export const org_docx4j_wml = {
           typeInfo: 'Base64Binary',
           type: 'attribute'
         }, {
+          name: 'hashValue',
+          typeInfo: 'Base64Binary',
+          type: 'attribute'
+        }, {
           name: 'recommended',
           typeInfo: 'Boolean',
           defaultValue: false,
@@ -5767,6 +5836,14 @@ export const org_docx4j_wml = {
         }, {
           name: 'salt',
           typeInfo: 'Base64Binary',
+          type: 'attribute'
+        }, {
+          name: 'saltValue',
+          typeInfo: 'Base64Binary',
+          type: 'attribute'
+        }, {
+          name: 'spinCount',
+          typeInfo: 'Integer',
           type: 'attribute'
         }]
     }, {
@@ -6556,6 +6633,13 @@ export const org_docx4j_wml = {
           name: 'numFmt',
           typeInfo: '.NumFmt'
         }, {
+          name: 'alternateContent',
+          elementName: {
+            localPart: 'AlternateContent',
+            namespaceURI: 'http:\/\/schemas.openxmlformats.org\/markup-compatibility\/2006'
+          },
+          typeInfo: 'org_docx4j_mce.AlternateContent'
+        }, {
           name: 'lvlRestart',
           typeInfo: '.Lvl.LvlRestart'
         }, {
@@ -6676,6 +6760,9 @@ export const org_docx4j_wml = {
       localName: 'NumFmt',
       typeName: 'CT_NumFmt',
       propertyInfos: [{
+          name: 'format',
+          type: 'attribute'
+        }, {
           name: 'val',
           required: true,
           typeInfo: '.NumberFormat',
@@ -10672,7 +10759,7 @@ export const org_docx4j_wml = {
     }, {
       type: 'enumInfo',
       localName: 'NumberFormat',
-      values: ['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter', 'ordinal', 'cardinalText', 'ordinalText', 'hex', 'chicago', 'ideographDigital', 'japaneseCounting', 'aiueo', 'iroha', 'decimalFullWidth', 'decimalHalfWidth', 'japaneseLegal', 'japaneseDigitalTenThousand', 'decimalEnclosedCircle', 'decimalFullWidth2', 'aiueoFullWidth', 'irohaFullWidth', 'decimalZero', 'bullet', 'ganada', 'chosung', 'decimalEnclosedFullstop', 'decimalEnclosedParen', 'decimalEnclosedCircleChinese', 'ideographEnclosedCircle', 'ideographTraditional', 'ideographZodiac', 'ideographZodiacTraditional', 'taiwaneseCounting', 'ideographLegalTraditional', 'taiwaneseCountingThousand', 'taiwaneseDigital', 'chineseCounting', 'chineseLegalSimplified', 'chineseCountingThousand', 'koreanDigital', 'koreanCounting', 'koreanLegal', 'koreanDigital2', 'vietnameseCounting', 'russianLower', 'russianUpper', 'none', 'numberInDash', 'hebrew1', 'hebrew2', 'arabicAlpha', 'arabicAbjad', 'hindiVowels', 'hindiConsonants', 'hindiNumbers', 'hindiCounting', 'thaiLetters', 'thaiNumbers', 'thaiCounting']
+      values: ['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter', 'ordinal', 'cardinalText', 'ordinalText', 'hex', 'chicago', 'ideographDigital', 'japaneseCounting', 'aiueo', 'iroha', 'decimalFullWidth', 'decimalHalfWidth', 'japaneseLegal', 'japaneseDigitalTenThousand', 'decimalEnclosedCircle', 'decimalFullWidth2', 'aiueoFullWidth', 'irohaFullWidth', 'decimalZero', 'bullet', 'ganada', 'chosung', 'decimalEnclosedFullstop', 'decimalEnclosedParen', 'decimalEnclosedCircleChinese', 'ideographEnclosedCircle', 'ideographTraditional', 'ideographZodiac', 'ideographZodiacTraditional', 'taiwaneseCounting', 'ideographLegalTraditional', 'taiwaneseCountingThousand', 'taiwaneseDigital', 'chineseCounting', 'chineseLegalSimplified', 'chineseCountingThousand', 'koreanDigital', 'koreanCounting', 'koreanLegal', 'koreanDigital2', 'vietnameseCounting', 'russianLower', 'russianUpper', 'none', 'numberInDash', 'hebrew1', 'hebrew2', 'arabicAlpha', 'arabicAbjad', 'hindiVowels', 'hindiConsonants', 'hindiNumbers', 'hindiCounting', 'thaiLetters', 'thaiNumbers', 'thaiCounting', 'bahtText', 'dollarText', 'custom']
     }, {
       type: 'enumInfo',
       localName: 'STAlgClass',

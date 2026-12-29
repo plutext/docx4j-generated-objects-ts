@@ -3,10 +3,10 @@
 import type * as Dep_org_docx4j_math from './org_docx4j_math';
 import type * as Dep_org_docx4j_mce from './org_docx4j_mce';
 import type * as Dep_org_docx4j_w15 from './org_docx4j_w15';
+import type * as Dep_org_docx4j_sharedtypes from './org_docx4j_sharedtypes';
 import type * as Dep_org_docx4j_w14 from './org_docx4j_w14';
 import type * as Dep_org_docx4j_w15symex from './org_docx4j_w15symex';
 import type * as Dep_org_docx4j_customxml from './org_docx4j_customxml';
-import type * as Dep_org_docx4j_sharedtypes from './org_docx4j_sharedtypes';
 import type * as Dep_org_docx4j_com_microsoft_schemas_office_word_x2010_wordprocessingShape from './org_docx4j_com_microsoft_schemas_office_word_x2010_wordprocessingShape';
 import type * as Dep_org_docx4j_vml from './org_docx4j_vml';
 import type * as Dep_org_docx4j_dml_wordprocessingDrawing from './org_docx4j_dml_wordprocessingDrawing';
@@ -164,7 +164,19 @@ export interface CTCharacterSpacing {
 export interface CTCnf {
   TYPE_NAME?: 'org_docx4j_wml.CTCnf';
   readonly PARENT?: CTTrPrBase | PPr | PPrBase | TcPr | TcPrInner | TrPr;
-  val: string;
+  evenHBand?: Dep_org_docx4j_sharedtypes.STOnOff;
+  evenVBand?: Dep_org_docx4j_sharedtypes.STOnOff;
+  firstColumn?: Dep_org_docx4j_sharedtypes.STOnOff;
+  firstRow?: Dep_org_docx4j_sharedtypes.STOnOff;
+  firstRowFirstColumn?: Dep_org_docx4j_sharedtypes.STOnOff;
+  firstRowLastColumn?: Dep_org_docx4j_sharedtypes.STOnOff;
+  lastColumn?: Dep_org_docx4j_sharedtypes.STOnOff;
+  lastRow?: Dep_org_docx4j_sharedtypes.STOnOff;
+  lastRowFirstColumn?: Dep_org_docx4j_sharedtypes.STOnOff;
+  lastRowLastColumn?: Dep_org_docx4j_sharedtypes.STOnOff;
+  oddHBand?: Dep_org_docx4j_sharedtypes.STOnOff;
+  oddVBand?: Dep_org_docx4j_sharedtypes.STOnOff;
+  val?: string;
 }
 
 export interface CTColor {
@@ -461,6 +473,7 @@ export interface CTDocProtect {
   readonly PARENT?: CTSettings;
   algIdExt?: string;
   algIdExtSource?: string;
+  algorithmName?: string;
   cryptAlgorithmClass?: STAlgClass;
   cryptAlgorithmSid?: number;
   cryptAlgorithmType?: STAlgType;
@@ -473,7 +486,10 @@ export interface CTDocProtect {
   enforcement?: boolean;
   formatting?: boolean;
   hash?: string;
+  hashValue?: string;
   salt?: string;
+  saltValue?: string;
+  spinCount?: number;
 }
 
 export interface CTDocRsids {
@@ -1627,6 +1643,7 @@ export interface CTWriteProtection {
   readonly PARENT?: CTSettings;
   algIdExt?: string;
   algIdExtSource?: string;
+  algorithmName?: string;
   cryptAlgorithmClass?: STAlgClass;
   cryptAlgorithmSid?: number;
   cryptAlgorithmType?: STAlgType;
@@ -1636,8 +1653,11 @@ export interface CTWriteProtection {
   cryptProviderTypeExtSource?: string;
   cryptSpinCount?: number;
   hash?: string;
+  hashValue?: string;
   recommended?: boolean;
   salt?: string;
+  saltValue?: string;
+  spinCount?: number;
 }
 
 export interface CTWritingStyle {
@@ -1827,6 +1847,7 @@ export interface Lvl {
   readonly PARENT?: Numbering.AbstractNum | Numbering.Num.LvlOverride;
   start?: Lvl.Start;
   numFmt?: NumFmt;
+  alternateContent?: Dep_org_docx4j_mce.AlternateContent;
   lvlRestart?: Lvl.LvlRestart;
   pStyle?: Lvl.PStyle;
   isLgl?: BooleanDefaultTrue;
@@ -1845,6 +1866,7 @@ export interface Lvl {
 export interface NumFmt {
   TYPE_NAME?: 'org_docx4j_wml.NumFmt';
   readonly PARENT?: CTEdnDocProps | CTEdnProps | CTFtnDocProps | CTFtnProps | Lvl;
+  format?: string;
   val: NumberFormat;
 }
 
@@ -2400,7 +2422,7 @@ export type HdrFtrRef = 'even' | 'default' | 'first';
 
 export type JcEnumeration = 'left' | 'start' | 'center' | 'right' | 'end' | 'both' | 'mediumKashida' | 'distribute' | 'numTab' | 'highKashida' | 'lowKashida' | 'thaiDistribute';
 
-export type NumberFormat = 'decimal' | 'upperRoman' | 'lowerRoman' | 'upperLetter' | 'lowerLetter' | 'ordinal' | 'cardinalText' | 'ordinalText' | 'hex' | 'chicago' | 'ideographDigital' | 'japaneseCounting' | 'aiueo' | 'iroha' | 'decimalFullWidth' | 'decimalHalfWidth' | 'japaneseLegal' | 'japaneseDigitalTenThousand' | 'decimalEnclosedCircle' | 'decimalFullWidth2' | 'aiueoFullWidth' | 'irohaFullWidth' | 'decimalZero' | 'bullet' | 'ganada' | 'chosung' | 'decimalEnclosedFullstop' | 'decimalEnclosedParen' | 'decimalEnclosedCircleChinese' | 'ideographEnclosedCircle' | 'ideographTraditional' | 'ideographZodiac' | 'ideographZodiacTraditional' | 'taiwaneseCounting' | 'ideographLegalTraditional' | 'taiwaneseCountingThousand' | 'taiwaneseDigital' | 'chineseCounting' | 'chineseLegalSimplified' | 'chineseCountingThousand' | 'koreanDigital' | 'koreanCounting' | 'koreanLegal' | 'koreanDigital2' | 'vietnameseCounting' | 'russianLower' | 'russianUpper' | 'none' | 'numberInDash' | 'hebrew1' | 'hebrew2' | 'arabicAlpha' | 'arabicAbjad' | 'hindiVowels' | 'hindiConsonants' | 'hindiNumbers' | 'hindiCounting' | 'thaiLetters' | 'thaiNumbers' | 'thaiCounting';
+export type NumberFormat = 'decimal' | 'upperRoman' | 'lowerRoman' | 'upperLetter' | 'lowerLetter' | 'ordinal' | 'cardinalText' | 'ordinalText' | 'hex' | 'chicago' | 'ideographDigital' | 'japaneseCounting' | 'aiueo' | 'iroha' | 'decimalFullWidth' | 'decimalHalfWidth' | 'japaneseLegal' | 'japaneseDigitalTenThousand' | 'decimalEnclosedCircle' | 'decimalFullWidth2' | 'aiueoFullWidth' | 'irohaFullWidth' | 'decimalZero' | 'bullet' | 'ganada' | 'chosung' | 'decimalEnclosedFullstop' | 'decimalEnclosedParen' | 'decimalEnclosedCircleChinese' | 'ideographEnclosedCircle' | 'ideographTraditional' | 'ideographZodiac' | 'ideographZodiacTraditional' | 'taiwaneseCounting' | 'ideographLegalTraditional' | 'taiwaneseCountingThousand' | 'taiwaneseDigital' | 'chineseCounting' | 'chineseLegalSimplified' | 'chineseCountingThousand' | 'koreanDigital' | 'koreanCounting' | 'koreanLegal' | 'koreanDigital2' | 'vietnameseCounting' | 'russianLower' | 'russianUpper' | 'none' | 'numberInDash' | 'hebrew1' | 'hebrew2' | 'arabicAlpha' | 'arabicAbjad' | 'hindiVowels' | 'hindiConsonants' | 'hindiNumbers' | 'hindiCounting' | 'thaiLetters' | 'thaiNumbers' | 'thaiCounting' | 'bahtText' | 'dollarText' | 'custom';
 
 export type STAlgClass = 'hash';
 
