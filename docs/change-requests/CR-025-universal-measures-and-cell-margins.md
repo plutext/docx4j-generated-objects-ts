@@ -1,10 +1,11 @@
 # CR-025: Universal measures, percentage widths and a cell's start and end margins, read as Word reads them
 
-**Status:** Implemented 2026-12-23 (Jason: "build CR-025"), D1 to D6: D6 (b), the rounds' cases in the smoke, and D6 (a), the rounds'
-files beside Word's saves as fixtures, copied the same day under docx4j-76's and docx4j-python's leave. Decided 2026-12-23 (Jason:
-"decisions as recommended"), D1 to D4 and D6 as recommended; D5 decided 2026-12-22 (Jason: "yes, regenerate CR-025 from c8c09a13d"):
-the regeneration is from docx4j `c8c09a13d`, which adds a math run's and an equation structure's nested `w:del`. Proposed 2026-11-29,
-revised 2026-12-21 and 2026-12-22, and amended 2026-12-23 after a review of the recommendations.
+**Status:** Released in 0.10.0 (2026-12-23, tag `7669df4`; Jason: "release 0.10.0"), after core-ts's go on `2deff20` (section 7).
+Implemented 2026-12-23 (Jason: "build CR-025") and committed as `da09f52` and `2deff20`, D1 to D6: D6 (b), the rounds' cases in the
+smoke, and D6 (a), the rounds' files beside Word's saves as fixtures, copied the same day under docx4j-76's and docx4j-python's leave.
+Decided 2026-12-23 (Jason: "decisions as recommended"), D1 to D4 and D6 as recommended; D5 decided 2026-12-22 (Jason: "yes,
+regenerate CR-025 from c8c09a13d"): the regeneration is from docx4j `c8c09a13d`, which adds a math run's and an equation structure's
+nested `w:del`. Proposed 2026-11-29, revised 2026-12-21 and 2026-12-22, and amended 2026-12-23 after a review of the recommendations.
 **Requested by:** Jason, 2026-11-29, through docx4j-core-ts. core-ts asked "Should I ask the objects session to propose (1) ...?",
 Jason answered "do it", and core-ts relayed it the same day. The portfolio had routed docx4j CR-089 phase 5's two items here earlier that
 day, at docx4j-76's request.
@@ -377,8 +378,12 @@ None of the fidelity parts holds any of the four.
     an edited save and leaves the deletion out of its listing. Once the model keeps them, core-ts's listing, accept and reject, and
     readers meet a change inside a change, which they don't handle. So core-ts takes this release together with a port of docx4j
     `28b5a4e91`'s and `c8c09a13d`'s revision and text rules (their `MathNestedRevisionTest` and `MathStructureNestedRevisionTest`),
-    not as a bare raise (core-ts, 2026-12-21 and 2026-12-22). That port needs Jason's order.
-  - Its go on the pushed commit comes before the release, as for every release.
+    not as a bare raise (core-ts, 2026-12-21 and 2026-12-22). Jason ordered the port on 2026-12-23 ("push then do the port"), and
+    core-ts built it as its CR-041.
+  - **Its go on `2deff20`** (2026-12-23), with that port: its typecheck clean, once its warning code is widened and `RPr`'s and
+    `ParaRPr`'s `alternateContent` are excluded from its property catalogue; its full suite, 2,411 tests, passing; 9,200 parts in 555
+    files saved with the same hashes under 0.9.1 and `2deff20`, and the same 19 files refused under both; the mathrev rounds' inputs
+    and Word's saves loaded with nothing skipped. It raises to `^0.10.0` with its CR-041, at Jason's word.
 - **docx4j-ts-editor:** takes it through core-ts. `TcMar`, `RPr`, `ParaRPr` and `CTRPrChange` gain optional properties, and no
   existing type narrows.
 - **A caller of `el.ins` or `el.del`** (none in core-ts or the editor): the value is no longer given `TYPE_NAME` `RunIns` or `RunDel`,

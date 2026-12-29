@@ -1,7 +1,7 @@
 # CR-026: A paragraph mark's repeated `w:rFonts` merged, and `wml()`'s declarations in scope
 
-**Status:** Implemented 2026-12-21 (Jason: "do items 1 and 3"), and committed at Jason's word ("commit CR-025 and CR-026"). Not
-released: a release follows core-ts's go on the pushed commit.
+**Status:** Released in 0.10.0 with CR-025 (2026-12-23, tag `7669df4`; Jason: "release 0.10.0"), after core-ts's go on `2deff20`.
+Implemented 2026-12-21 (Jason: "do items 1 and 3"), and committed as `289a676` at Jason's word ("commit CR-025 and CR-026").
 **Requested by:** Jason, 2026-12-21, of the three follow-ups core-ts sent from its CR-034 section 11 (core-ts `dfce2cb`, relayed by
 docx4j-core-ts on 2026-12-20, at Jason's word). Items 1 and 3 are this CR. Item 2 is not (section 6).
 **Depends on:** nothing. No change to the runtime, the compiler or `modules/`.
@@ -74,9 +74,9 @@ declarations are in scope.
 
 - **core-ts:** a mark's repeated `w:rFonts` reads as Word's. Its CR-034 names T6 among the plain repeats this package read otherwise,
   so whatever it pins there sees Word's reading once it takes this. Its `preprocess` sees the declarations, though it no longer needs
-  them. Its go on the pushed commit comes before a release, as for every release.
+  them. Its pin of T6 moved to Word's reading when it checked `2deff20` and gave its go (2026-12-23).
 - **docx4j-ts-editor:** takes it through core-ts.
-- No public type, export or option changes. A patch.
+- No public type, export or option changes, so alone this would have been a patch. It was released with CR-025, in 0.10.0, a minor.
 
 ## 6. Not in this CR
 

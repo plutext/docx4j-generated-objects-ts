@@ -422,9 +422,9 @@ linear in the part. `onMisplaced`'s path is found at a container's first report,
 per marshal (each element's path and its position among same-named siblings) serves `onMisplaced`, `onNormalised` and
 `onOutOfRange`. A save with nothing reported finds no path; every report and saved byte is unchanged.
 
-CR-025 (implemented 2026-12-23, D1 to D6 as decided; Jason: "build CR-025") reads a measure with a unit, and a table width in percent, as
-Word 365 reads them (docx4j 17.3.8's `LenientInteger`, from five Word rounds, CR-089 section 8 U8), and regenerates `modules/` from docx4j
-`c8c09a13d`:
+CR-025 (implemented 2026-12-23, D1 to D6 as decided; Jason: "build CR-025"; released in 0.10.0) reads a measure with a unit, and a
+table width in percent, as Word 365 reads them (docx4j 17.3.8's `LenientInteger`, from five Word rounds, CR-089 section 8 U8), and
+regenerates `modules/` from docx4j `c8c09a13d`:
 - **The attributes:** `helpers/wml`'s `WORD_MEASURES`, the 47 docx4j's `wml.xsd` types `ST_TwipsMeasure`, `ST_SignedTwipsMeasure`,
   `ST_SignedHpsMeasure`, `ST_MeasurementOrPercent` or `CT_HpsMeasure/@w:val`, by class and property, looked up through base types.
 - **The reading:** in `wordInvalidValue` (`wordMeasure`), a universal measure only on a text ending in a letter, a percentage only on
@@ -443,10 +443,11 @@ Word 365 reads them (docx4j 17.3.8's `LenientInteger`, from five Word rounds, CR
   width, the kind). D6 (a): `test/word365-measures.mjs` holds the eight rounds' parts against Word's saves (`test/fixtures/cr025-probe/`,
   copied the same day under docx4j-76's and docx4j-python's leave), and catches the five rule mutants Word measured.
 
-CR-026 (implemented 2026-12-21, items 1 and 3 of core-ts CR-034's follow-ups; Jason: "do items 1 and 3") merges a paragraph mark's
-`w:rFonts` given twice, as a run's (`MERGED_IN`'s `ParaRPr` entry; docx4j's round reparts-w1, T6), and has `wml()` copy a fragment's
-declarations with `setAttributeNS` in the XMLNS namespace, so a `preprocess` hook's `lookupNamespaceURI` resolves them. A tracked
-original's properties given twice (T1, T3) are one list, `egrPrBase`, which `onOverwrittenElement` never sees, and stay as read.
+CR-026 (implemented 2026-12-21, items 1 and 3 of core-ts CR-034's follow-ups; Jason: "do items 1 and 3"; released in 0.10.0) merges
+a paragraph mark's `w:rFonts` given twice, as a run's (`MERGED_IN`'s `ParaRPr` entry; docx4j's round reparts-w1, T6), and has `wml()`
+copy a fragment's declarations with `setAttributeNS` in the XMLNS namespace, so a `preprocess` hook's `lookupNamespaceURI` resolves
+them. A tracked original's properties given twice (T1, T3) are one list, `egrPrBase`, which `onOverwrittenElement` never sees, and
+stay as read.
 
 ## What the declarations promise
 
