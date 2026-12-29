@@ -457,7 +457,7 @@ copy a fragment's declarations with `setAttributeNS` in the XMLNS namespace, so 
 them. A tracked original's properties given twice (T1, T3) are one list, `egrPrBase`, which `onOverwrittenElement` never sees, and
 stay as read.
 
-CR-027 (implemented 2026-12-29, D1 to D4 as decided; Jason: "CR-027 decisions as recommended; build it") keeps what docx4j's CR-088
+CR-027 (implemented 2026-12-29, D1 to D4 as decided; Jason: "CR-027 decisions as recommended; build it"; released in 0.11.0) keeps what docx4j's CR-088
 added to `wml.xsd`, each lost by a save up to 0.10.0:
 - **The regeneration**, from docx4j `6ccfaaa53`: ISO's four password attributes on `w:documentProtection` and `w:writeProtection`,
   `w:cnfStyle`'s twelve with `w:val` optional, `w:numFmt`'s `w:format` with `custom`, `bahtText` and `dollarText`, and an
@@ -465,8 +465,7 @@ added to `wml.xsd`, each lost by a save up to 0.10.0:
 - **`wml-globals.mts` gains `numFmt`** (list B): docx4j roots `NumFmt` by annox, which the compiler ignores, and without it a level's
   branches stay DOM.
 - **A level in Word's form has no `numFmt`.** `mcBranchOf(lvl.alternateContent)` gives Word's branch. Numbering it is core-ts's.
-- **The gate:** every fidelity hash identical, and 271 of 271 parts of docx4j's rounds saved whole, where 0.10.0 changes 46. core-ts's
-  go was given on the build before it was committed. Not released; 0.11.0 is planned (D4).
+- **The gate:** every fidelity hash identical, and 271 of 271 parts of docx4j's rounds saved whole, where 0.10.0 changes 46.
 
 ## What the declarations promise
 

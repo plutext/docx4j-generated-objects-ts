@@ -1,7 +1,8 @@
 # CR-027: ISO's password attributes, `w:cnfStyle`'s twelve and a level's custom number format, kept
 
-**Status:** Implemented 2026-12-29, D1 to D4 as recommended (Jason: "CR-027 decisions as recommended; build it"). core-ts gave its
-go the same day (section 6). docx4j has pushed `6ccfaaa53` (section 5). Not released. Proposed the same day.
+**Status:** Released in 0.11.0 (2026-12-29, tag `8eca6f0`), after core-ts's go (section 6) and docx4j's push of `6ccfaaa53`.
+Implemented the same day as `cc81375` and `9b7e4fe`, D1 to D4 as recommended (Jason: "CR-027 decisions as recommended; build it").
+Proposed the same day.
 **Requested by:** docx4j's hand-off through docx4j-portfolio, 2026-12-29. It answers CR-019 D4 (its section 7).
 **Depends on:** docx4j CR-088 parts 1 to 3 (`6ba991b67`, `56c8370a4`, `6ccfaaa53` on `VERSION_17_3_10`, pushed 2026-12-29). Nothing from the runtime or the compiler.
 **Consumers:** core-ts, which checks the commit before a release and ports the numbering after it; docx4j-ts-editor through core-ts.
@@ -79,7 +80,7 @@ Decided 2026-12-29, all as recommended (Jason: "CR-027 decisions as recommended;
   - 38,562 parts in 3,336 files, saved under 0.10.0 and this: 31 differ, 28 by `w:cnfStyle`'s twelve and 3 by the custom number
     format, each now as the source has it.
   - an edited save keeps the passwords of p01 and p02, and Word's number format with both branches.
-  - not checked: the published tarball, Strict files, and whether Word opens these saves.
+  - not checked: Strict files, and whether Word opens these saves. The published tarball has the `dist/` and `modules/` it checked.
   - its labels for these formats stay decimal until it ports docx4j's formatters (docx4j CR-088 D7), after the release.
 - **A caller reading `lvl.numFmt`** finds nothing on a level in Word's form, as in 0.10.0, but can now look in `alternateContent`.
 - **A caller reading `cnfStyle.val`** gets `string | undefined`.
@@ -106,8 +107,8 @@ Decided 2026-12-29, all as recommended (Jason: "CR-027 decisions as recommended;
 
   - **The equation is the one that matters:** Word writes it, and content goes. Word's own shapes were tried here: an equation
     placeholder control, and a link between two runs. The read reports it to `onUnexpectedElement`. ISO's content there is `w:r`, so
-    the `m:r` is Word's form, not the schema's. Jason asked docx4j the
-    same day to draft a schema change for it; the rest stays as it is.
+    the `m:r` is Word's form, not the schema's. At Jason's word docx4j
+    has drafted its CR-105 for it, for his review; the rest stays as it is.
   - **None at all:** a `w:smartTag`, `w:fldSimple` or `w:customXml` in an equation, `w:tabIndex`, `w:label` in `w:ffData`,
     `w:tcPr/w:headers`, `w:contentPart`, custom page-border art, the four calendar types, the crypt attributes' `custom`, and the
     `webSettings.xml` forms (`w:optimizeForBrowser/@w:target`, a frame's `w:title` and `w:longDesc`).
