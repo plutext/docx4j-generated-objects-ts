@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 [jsonix-schema-compiler](https://github.com/plutext/jsonix-schema-compiler) from
 [docx4j](https://github.com/plutext/docx4j)'s `xsd/ROOT.xsd`. `src/` holds the only hand-written
 code: a facade with docx4j's names (`index.mts`), the module registry (`modules.mts`), `wml-globals.mts` (CR-009: one more
-mapping declaring globally the 61 WordprocessingML elements docx4j declares as roots, so kept `mc` branches type their
+mapping declaring globally the 62 WordprocessingML elements docx4j declares as roots, so kept `mc` branches type their
 `w:drawing`/`w:pict`, and nine more beyond docx4j's roots, CR-017 M7, so a misplaced one reads typed; `getContext` and
 `modulesFor` add it), `misplaced.mts` (CR-017, internal: docx4j CR-064's `checkParent` sets and messages, which the
 facade's `onMisplaced` reports and the builders refuse with), `branches.mts` (CR-018, internal: the level each host
@@ -32,12 +32,12 @@ anything needing parts or relationships belongs there.
 npm ci              # typescript, esbuild, @xmldom/xmldom and the @docx4j/jsonix runtime, as locked in package-lock.json (committed)
 npm run build       # tsc -p tsconfig.build.json: src/ -> dist/ (index, helpers/wml, builders/wml: .mjs and .d.mts)
 npm run typecheck   # tsc --strict, noEmit, over modules/*.d.ts, modules/*.d.mts, src/, test/*.ts
-npm test            # build, the nodenext consumer check, then test/smoke.mjs, fidelity.mjs, word365.mjs, word365-integers.mjs, word365-ranges.mjs, word365-understood.mjs, word365-repeated.mjs, word365-measures.mjs, bundle.mjs
+npm test            # build, the nodenext consumer check, then test/smoke.mjs, fidelity.mjs, word365.mjs, word365-integers.mjs, word365-ranges.mjs, word365-understood.mjs, word365-repeated.mjs, word365-measures.mjs, word365-iso.mjs, bundle.mjs
 node test/smoke.mjs # the single runtime test, when dist/ is already built
 npm pack --dry-run  # ships dist/, modules/, LICENSE, NOTICE, README.md, package.json only
 ```
 
-`@xmldom/xmldom` is declared although `@docx4j/jsonix` brings it: five tests import it, and installing a jsonix
+`@xmldom/xmldom` is declared although `@docx4j/jsonix` brings it: eight tests import it, and installing a jsonix
 checkout with `npm install --no-save` (jsonix's downstream check) prunes a package nothing here declares.
 
 `test/lib/marshal-hashes.mjs` hashes the marshalled output of every fidelity part for the build
@@ -61,7 +61,7 @@ take `mc:Choice` branches, so it sees what the smoke cannot. 0.1.5 (2026-09-20) 
 that check and regressed every pptx/xlsx with an equation in a text body (`a14:m` admitted, `a:rPr`
 unknown to OMML's `CT_R`), while core-ts 0.1.0's `^0.1.1` range pulled it into fresh installs.
 
-There are eleven tests and no test framework:
+There are twelve tests and no test framework:
 
 - `test/smoke.mjs` (runtime, plain `node:assert`) unmarshals `test/fixtures/document.xml` through the facade and checks `TYPE_NAME`,
   `PARENT`, `deepCopy` (children re-linked, the copy's own `PARENT` unset), a marshal round trip, the
@@ -70,7 +70,7 @@ There are eleven tests and no test framework:
   (`unmarshalPackage` types the known parts, `marshalPackage` leaves its input untouched).
   CR-002's block checks `builders/wml`: every wrapper row, the content control inference (nested,
   forced), the tagged form, the sugar, the run mapping round trip, `textOf`, `walk` / `find` /
-  `linkParents`. CR-009's block checks that each of the 61 resolves globally to its type and that
+  `linkParents`. CR-009's block checks that each of the 62 resolves globally to its type and that
   the generated module still declares none of them itself (so a regeneration that does retires the
   entry), that `modulesFor` adds the mapping with wml and not without, and that a kept Choice's
   `w:drawing` and Fallback's `w:pict` (over a `v:shapetype` with `w14:anchorId`) unmarshal typed and
@@ -96,7 +96,7 @@ There are eleven tests and no test framework:
   core-ts's checks 61 (Word 365 through Office JS: 18 reads, 45 writes) and 62 (7,225 colours written to
   `font.highlightColor`, every one stored as Word stored it), copied to `test/fixtures/check61/` and `check62/`
   with a `SOURCE.md` each, and checks CSS's 147 names and the forms refused.
-  CR-015's block checks that every integer attribute of Word's own mappings (178, found from the context) reads Word's
+  CR-015's block checks that every integer attribute of Word's own mappings (180, found from the context) reads Word's
   forms as their integer part and drops the forms Word refuses, while other mappings still fail. It also checks the
   record, a caller's precedence, that a save writes integers while a caller's own non-integer still throws, and that
   an empty rsid is left out on save with its path.
@@ -146,6 +146,9 @@ There are eleven tests and no test framework:
   `onOutOfRange` on read and on save, a caller's own `onInvalidValue` (no type) and one composing `wordInvalidValue` (the type), the note
   spent by its read; and the regeneration's elements read and written whole: a cell's `w:start` and `w:end`, an `mc:AlternateContent` in
   run properties, a math run's `w:del` in its `w:ins`, and S1 and S2's structure `w:del` in its `m:ctrlPr`'s `w:ins`, with their `PARENT`.
+  CR-027's block reads and writes ISO's password attributes on both elements, `w:cnfStyle`'s twelve as spelled with no `w:val`
+  and beside one that disagrees, and a level's custom format in Word's `mc:AlternateContent` (both branches typed, their `PARENT`,
+  what `mcBranchOf` gives) and bare, with `bahtText` and `dollarText`; a `w:numFmt` value no edition has is still reported and left out.
 - `test/readme-examples.ts` (compile-only, via `typecheck`) holds the README snippets against
   minimal Office JS stubs. Change a README example and this file together.
 - `test/fidelity.mjs` (runtime, CR-004 phases A and B) unmarshals and marshals **341 parts** Office 365
@@ -231,6 +234,11 @@ There are eleven tests and no test framework:
   - **Cell margins** (cr089-w2): saved as read, the sides compared by name, with Word's `w:left`/`w:right` the source's start/end.
   - **Math** (mathrev-w1, mathrev-w2): each probe and each Word save reads with nothing unexpected and saves canonically equal. Its
     12 nested run and 9 nested structure revisions are typed, with their `PARENT`.
+- `test/word365-iso.mjs` (runtime, CR-027) reads 15 parts of docx4j CR-088's Word rounds (`test/fixtures/cr088-probe/`, a
+  `manifest.json` of SHA-256s the test checks, copied with docx4j's leave): 13 Word saved, and two probes' settings with ISO's
+  password. Each must read with nothing reported and save canonically equal, and the model must hold what the DOM says: the
+  passwords' bytes, 176 `w:cnfStyle` as spelled, and 77 levels in 8 custom formats, each in the branch `mcBranchOf` selects. No
+  fidelity part has any of these forms.
 - `test/bundle.mjs` (runtime, CR-005) bundles an `import` consumer and a `require()` consumer with
   esbuild, so a bundle takes the registry's mappings and no more; its ESM consumer reads and writes
   `o:gfxdata` in strict mode (base64Binary, jsonix 3.4.2).
@@ -448,6 +456,17 @@ a paragraph mark's `w:rFonts` given twice, as a run's (`MERGED_IN`'s `ParaRPr` e
 copy a fragment's declarations with `setAttributeNS` in the XMLNS namespace, so a `preprocess` hook's `lookupNamespaceURI` resolves
 them. A tracked original's properties given twice (T1, T3) are one list, `egrPrBase`, which `onOverwrittenElement` never sees, and
 stay as read.
+
+CR-027 (implemented 2026-12-29, D1 to D4 as decided; Jason: "CR-027 decisions as recommended; build it") keeps what docx4j's CR-088
+added to `wml.xsd`, each lost by a save up to 0.10.0:
+- **The regeneration**, from docx4j `6ccfaaa53`: ISO's four password attributes on `w:documentProtection` and `w:writeProtection`,
+  `w:cnfStyle`'s twelve with `w:val` optional, `w:numFmt`'s `w:format` with `custom`, `bahtText` and `dollarText`, and an
+  `mc:AlternateContent` in a `w:lvl`.
+- **`wml-globals.mts` gains `numFmt`** (list B): docx4j roots `NumFmt` by annox, which the compiler ignores, and without it a level's
+  branches stay DOM.
+- **A level in Word's form has no `numFmt`.** `mcBranchOf(lvl.alternateContent)` gives Word's branch. Numbering it is core-ts's.
+- **The gate:** every fidelity hash identical, and 271 of 271 parts of docx4j's rounds saved whole, where 0.10.0 changes 46. core-ts's
+  go was given on the build before it was committed. Not released; 0.11.0 is planned (D4).
 
 ## What the declarations promise
 

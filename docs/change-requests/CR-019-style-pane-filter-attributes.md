@@ -169,7 +169,7 @@ headers, footers and notes by a scan of each kept document.
 | `w:documentProtection` (settings) | `algorithmName`, `hashValue`, `saltValue`, `spinCount` | all 4 dropped; `w:edit` and `w:enforcement` stay | 132 with them, of 146,005 with the element; 49,906 hold the older `w:hash` form |
 | `w:writeProtection` (settings) | the same 4 | all 4 dropped | none with them, of 2,861; 256 hold the older form |
 | `w:cnfStyle` | 12 on/off attributes beside `w:val`, this element's shape | all 12 dropped | 41,958 (6,363,324 elements), each attribute in about 41,800 |
-| `w:numFmt` | `w:format`, and the value `custom` | both go: `<w:numFmt/>`. In an `mc:AlternateContent` in a `w:lvl`, the whole `mc:AlternateContent` goes, Fallback too | 2,111 with `w:format`, 2,115 with `custom`; 2,098 with an `mc:AlternateContent` in a `w:lvl`, every one `Requires="w14"` and holding a `w:numFmt` |
+| `w:numFmt` | `w:format`, and the value `custom` | both go: `<w:numFmt/>`. In an `mc:AlternateContent` in a `w:lvl`, the whole `mc:AlternateContent` goes, Fallback too | 1,131 with `w:format`, all but one in an `mc:AlternateContent`. By levels: 2,111 with `w:format`, 2,115 with `custom`; 2,098 with an `mc:AlternateContent`, every one `Requires="w14"` and holding a `w:numFmt` |
 | `w:tc` | `w:id` | dropped | none |
 
 - **`w:documentProtection` is the gravest per file.** A file using ISO's attributes keeps its restriction and loses the password
@@ -177,7 +177,7 @@ headers, footers and notes by a scan of each kept document.
   `w:hash`, `w:salt` and `w:crypt*` attributes, which round-trip (measured). docx4j's two types share its `AG_Password`, so one
   schema change would cover `w:writeProtection` too, though nothing counted uses ISO's form there.
 - **`w:numFmt` is the largest loss of state:** the count shows the `mc:AlternateContent` form, `w:numFmt w:val="custom"` with
-  `w:format` in a `w14` Choice, in 2,098 documents. A save through the facade drops it whole, as CR-025's host list says of
+  `w:format` in a `w14` Choice, in 2,098 levels. A save through the facade drops it whole, as CR-025's host list says of
   `w:lvl`, leaving the level with no `w:numFmt`, which ISO reads as decimal. Keeping it takes `w:format`, `custom`, and an
   `mc:AlternateContent` in a `w:lvl`.
 - **`w:cnfStyle` is the most frequent.** Whether `w:val` repeats the attributes, as `w:stylePaneFormatFilter`'s do (section

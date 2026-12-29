@@ -24,13 +24,14 @@ import type { Jsonix } from '@docx4j/jsonix';
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
 /**
- * The 70 elements, local name to the mapping's type (an `org_docx4j_wml` type name, docx4j's
+ * The 71 elements, local name to the mapping's type (an `org_docx4j_wml` type name, docx4j's
  * class name with `.` for nesting). List A of CR-009 (46 declared only within parents, each with
- * one type across its scopes) then list B (15 declared only as properties; for `pPr`, `sectPr`,
+ * one type across its scopes) then list B (16 declared only as properties; for `pPr`, `sectPr`,
  * `tblPr` and `tblGrid` the root class, not the `...Base` type their `w:pPrChange` siblings use).
  * Source: docx4j VERSION_17_3_4 generated objects, compared with the mapping's `##global` scope;
  * reconciled 2026-10-28 at docx4j HEAD, whose 99 wml root names are the generated mapping's 37,
- * these 61 and `w:sdtContent`. Then list C (CR-017 M7): nine that are not docx4j roots.
+ * these 61 and `w:sdtContent`. docx4j 17.3.10 roots `w:numFmt` too (its CR-088, 6ccfaaa53), so that one in a list
+ * level's `mc:AlternateContent` is typed; it is in list B (CR-027). Then list C (CR-017 M7): nine that are not docx4j roots.
  */
 export const WML_GLOBAL_ELEMENTS: Readonly<Record<string, string>> = Object.freeze({
   // List A: declared here only within parents
@@ -95,6 +96,7 @@ export const WML_GLOBAL_ELEMENTS: Readonly<Record<string, string>> = Object.free
   tabs: 'Tabs',
   sdtPr: 'SdtPr',
   lvl: 'Lvl',
+  numFmt: 'NumFmt',
   tblGrid: 'TblGrid',
   // List C (CR-017 M7): not docx4j roots; declared here so a misplaced one reads typed instead of failing its part
   instrText: 'Text',

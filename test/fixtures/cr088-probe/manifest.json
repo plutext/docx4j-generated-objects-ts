@@ -1,0 +1,167 @@
+{
+ "cr088-w1/p01-iso-password/source/word/settings.xml": {
+  "package": "p01-iso-password.docx",
+  "packageSha256": "3833fde0ad96bd49201e019d8af2903b3365f61c40db84c914f24a6df9583a36",
+  "partSha256": "4c2238b3a3198c940e432cbeb426c7f041ebfca8c9f34ad095d9af920180acd3",
+  "inputSha256": "3833fde0ad96bd49201e019d8af2903b3365f61c40db84c914f24a6df9583a36",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w1/p02-both-passwords/source/word/settings.xml": {
+  "package": "p02-both-passwords.docx",
+  "packageSha256": "eca25a778c54ac5197a44066992290af5ce5b9060838ba92422ab8db46683736",
+  "partSha256": "1c36a881d866156aa821bef3997ba3566979fbb72b64b8070d481509408680b8",
+  "inputSha256": "eca25a778c54ac5197a44066992290af5ce5b9060838ba92422ab8db46683736",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w1/p03-cnf-attributes-only/word365/word/document.xml": {
+  "package": "p03-cnf-attributes-only.word.docx",
+  "packageSha256": "abdd9947bd39bb005e1f050bc648410354caf0728bb0cdabf1dd3ef3c0acfa29",
+  "partSha256": "63df723f7aae01c21b9fb9788a6d2f9bd88838ed31580289c0ed98c0f702f86f",
+  "inputSha256": "60381c5f91514ed4babe2740c5e01ae9426a56b7a65abf6537fd5767ee9630a2",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w1/p04-cnf-disagree/word365/word/document.xml": {
+  "package": "p04-cnf-disagree.word.docx",
+  "packageSha256": "d2ef34df01f0bda360d6990be6fa0b0f7942b7ea202369d10d27dacdef045c2d",
+  "partSha256": "a18311f46e50fd89dc9262913e929bde4f5d63eb4cbcf1752adbb405cfa8d76e",
+  "inputSha256": "d7f3208a5e04ad2fe1c28b755eb27198b8d4b7a5159fe201694061a60b30d753",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w1/p09-cnf-strict/word365/word/document.xml": {
+  "package": "p09-cnf-strict.word.docx",
+  "packageSha256": "b2a8b70948292cadbb03896fed5a4c60ed640fe046c9c4a54588703b49189fd9",
+  "partSha256": "18c2dcfe3b453c211b2ff5a72602876e2f88fb3e2c527c18a7e7d9be9b917a9a",
+  "inputSha256": "19d4be0c86631bcf5f46f5d43dc1f2a8823e52498dff279ddf572c3443abfffb",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w1/p05-custom-w14/word365/word/numbering.xml": {
+  "package": "p05-custom-w14.word.docx",
+  "packageSha256": "c2c208dd6521a403f821e29cf52d39da9058600a123e8b9b23294881b4962cc0",
+  "partSha256": "78389fa7d05041f88de2710bf7537b5bce00f411339822464e6fa1bb1609cda8",
+  "inputSha256": "2a0e02da3e6abeb140958993436a13925166f7bfea0b844ce2e9cf0641f9c9d8",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w1/p06-custom-bare/word365/word/numbering.xml": {
+  "package": "p06-custom-bare.word.docx",
+  "packageSha256": "48dda185227b35bdf942c5355499d20b34e1f975169dacf07074605ebf632b97",
+  "partSha256": "646b66afb6e4f22cb6f276d0a9d1b80f3858790929d0b915162cf3fb408783cb",
+  "inputSha256": "a3547ffccb955482cd17f4d921ba240ea86c6951befaaf2c4d1837ae7e0bdcec",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w2/q01-alphabet/word365/word/numbering.xml": {
+  "package": "q01-alphabet.word.docx",
+  "packageSha256": "492c43c10b290e2b7842307d8ee926aa30f5e7e6536c9b5e7fc60b31d468640d",
+  "partSha256": "81352ccfb5e03ff4a57a9bfe9ad7f276a0834f44fece367becd57f10dbb81d99",
+  "inputSha256": "3fb866e3ca16773f9e86b6db9c51e7bbff78e707549b869f4ba207756a1ced1c",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w2/q02-alphabet/word365/word/numbering.xml": {
+  "package": "q02-alphabet.word.docx",
+  "packageSha256": "99ce1bde8c51fca6f56d3b72e46007283076c4b3bdc64dcb1506af414865b5fd",
+  "partSha256": "6071cc0a870317eee143c6e398da3d5ccc11330aed437326eb71de3c00c85243",
+  "inputSha256": "7ab4e2d814386522034fcd14628b9894eb690cb6f70da2a0b7ad7d52657f307f",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w2/q03-alphabet/word365/word/numbering.xml": {
+  "package": "q03-alphabet.word.docx",
+  "packageSha256": "9ffe37ccf2e6a13bc4711f0bf8cb9067cbe0fe9e130e51259b92c7f3f29a4e00",
+  "partSha256": "f8103e25298a963829ee18a936caeb5e3ecbe9721fd943c7ba925ca5f48050a0",
+  "inputSha256": "5b6a329031819bad03596a37550c982e3f7448cfa683ba999c3d09e87c9fc5e5",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w2/q04-alphabet/word365/word/numbering.xml": {
+  "package": "q04-alphabet.word.docx",
+  "packageSha256": "89aa94ffd136e86c3c2359f3f7bc6af2cc725c6293ad4faedab01234c5201e4d",
+  "partSha256": "695a334e443bf07422c2128d86c988428aa9e90b3b75be1ff6c18bcd8766070b",
+  "inputSha256": "a0430c72595387c43cbdeb8110f13264fb5e3bd8bff0f4a4cd32a8e78d7b0e02",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w2/q05-alphabet/word365/word/numbering.xml": {
+  "package": "q05-alphabet.word.docx",
+  "packageSha256": "dee38bfe6ca9f061b181bec83ae6e6017e6db1019f1a7f87bc533e411e48028a",
+  "partSha256": "2e345d360efe1872708157185be1776fc56447f66f345813a23a7714049cef40",
+  "inputSha256": "6d2fa275cc07e1942d79234ce9799184beb157ff361cd30639a4c56e710c0050",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w3/g01-greek-small/word365/word/numbering.xml": {
+  "package": "g01-greek-small.word.docx",
+  "packageSha256": "f31dbac5f553efc9cc2979cdd84d52cc4f20a6db0dcf2b84831e924cd53fe18c",
+  "partSha256": "fdf6cb30c380d554eae441f6922b4186ef572efa6d49b0f218084a759966a313",
+  "inputSha256": "3afb38b771242836b6562b23e78d600ac603a3d9a84069ff4f5615824f8f7222",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w3/g02-greek-capital/word365/word/numbering.xml": {
+  "package": "g02-greek-capital.word.docx",
+  "packageSha256": "b27e2b15e2869a60d694d971b97a934bf4e350428563ade2956d5d16234ef2f0",
+  "partSha256": "bbc61a55c50ea3968c3237944be11c46eb8803d9d38e15ab3e59f91b139c6416",
+  "inputSha256": "37d6910e7623c4b81094a91a83eaa6e6247b06508e472a97724e78a21d46f81d",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "cr088-w4/j03-marks/word365/word/numbering.xml": {
+  "package": "j03-marks.word.docx",
+  "packageSha256": "415bb590eb1fbda411c883b2b513ac676acfff3b657ca754a2b25c97f88bf49c",
+  "partSha256": "bf552a9622b9d0fb291d6b909668359e3b9ebef4c8718120a474c7dd0701f58a",
+  "inputSha256": "322b1b4f935342c45d9aa0d8dee5c2e63c54386ce56f86b3fc2d5359ecdce2c8",
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ }
+}

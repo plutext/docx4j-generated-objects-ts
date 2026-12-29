@@ -311,6 +311,12 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
   optional `val`, each kept as the source spells it. Nothing keeps the two in step, and Word reads `w:val` only with no attribute
   beside it, an attribute left out reading as on (measured, docx4j CR-078). So setting `val` alone on a loaded file that has the
   attributes changes nothing Word reads: set the attributes.
+- **ISO's later attributes** (CR-027), as docx4j's CR-088 reads them. Up to 0.10.0 a save lost each of these:
+  - a password's `algorithmName`, `hashValue`, `saltValue` and `spinCount` on `documentProtection` and `writeProtection`;
+  - `w:cnfStyle`'s twelve on/off attributes. Its `val` is now optional, and nothing keeps the two in step;
+  - a list level's custom number format, `001, 002, 003, ...` for one. Word writes it in an `mc:AlternateContent`, so such a
+    level has no `numFmt`. Its `alternateContent` holds both branches, and `mcBranchOf(lvl.alternateContent)` gives the content of
+    the one Word reads: a `w:numFmt` whose value has `val: 'custom'` and a `format`.
 - **Characters XML 1.0 excludes** (CR-020): `marshalString` and `marshalPackage` throw a `RangeError` for a control character
   other than tab, line feed and carriage return, for U+FFFE and U+FFFF, and for an unpaired surrogate, naming it and where it
   is. No escape can write one, and Word refuses a part holding one. Office JS's `Paragraph.text` gives such characters for a
@@ -358,12 +364,12 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
 - **Kept `mc:AlternateContent` branches are typed** (CR-009): the runtime types an element inside a
   lax wildcard - a kept `mc:Choice` or `mc:Fallback`, a `w:pict` body - only if the context declares
   it globally, and the generated WordprocessingML mapping declares `w:drawing`, `w:pict`, `w:tbl`,
-  `w:t`, `w:hyperlink` and 56 others only within their parents, where docx4j declares them as root
+  `w:t`, `w:hyperlink` and 57 others only within their parents, where docx4j declares them as root
   elements. One more mapping, `org_docx4j_wml_globals` (hand-written, no types of its own), declares
-  those 61 globally; `getContext()` includes it and `modulesFor` adds it to any closure holding
+  those 62 globally; `getContext()` includes it and `modulesFor` adds it to any closure holding
   `org_docx4j_wml`, so a kept branch's `w:drawing` and `w:pict` unmarshal typed, as docx4j's context
   types them, and marshal back whole. `WML_GLOBAL_ELEMENTS` is the list (local name to type). Two
-  consequences: each of the 61 is now a valid root for `unmarshalString` and `marshalString`, and a
+  consequences: each of the 62 is now a valid root for `unmarshalString` and `marshalString`, and a
   `w:tc`, `w:tbl` or `w:drawing` marshalled on its own no longer carries an `xsi:type`. Nine more are
   declared beyond docx4j's roots (CR-017): `w:instrText`, `w:delInstrText`, `w:object`, `w:ruby`,
   `w:footnoteReference`, `w:endnoteReference`, `w:dir`, `w:bdo` and `w:subDoc`. Without them, one of these

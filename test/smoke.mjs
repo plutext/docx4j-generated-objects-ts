@@ -669,8 +669,8 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   resetContext();
   const ctx = await getContext();
   const names = Object.keys(WML_GLOBAL_ELEMENTS);
-  assert.equal(names.length, 70, 'CR-009 lists 61, and CR-017 M7 nine more');
-  assert.deepEqual(names.slice(61), ['instrText', 'delInstrText', 'object', 'ruby', 'footnoteReference', 'endnoteReference', 'dir', 'bdo', 'subDoc'], "list C: CR-017 M7's nine, beyond docx4j's roots");
+  assert.equal(names.length, 71, 'CR-009 lists 61, CR-027 numFmt, and CR-017 M7 nine more');
+  assert.deepEqual(names.slice(62), ['instrText', 'delInstrText', 'object', 'ruby', 'footnoteReference', 'endnoteReference', 'dir', 'bdo', 'subDoc'], "list C: CR-017 M7's nine, beyond docx4j's roots");
   const wmlGlobals = new Set(MODULES.org_docx4j_wml.elementInfos.filter((e) => !e.scope).map((e) => e.elementName.localPart ?? e.elementName));
   for (const [localPart, type] of Object.entries(WML_GLOBAL_ELEMENTS)) {
     const info = ctx.getElementInfo({ key: `{${W}}${localPart}` }, undefined);
@@ -688,8 +688,8 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   const written = await marshalString(kept);
   assert.match(written, /<w:drawing><wp:inline distT="0"><wp:extent cx="1" cy="2"\/><\/wp:inline><\/w:drawing>/, 'the Choice marshals whole');
   assert.match(written, /<v:shapetype [^>]*w14:anchorId="7969C50B"[^>]*o:spt="202"/, 'the Fallback keeps w14:anchorId (docx4j CR-048) and writes o:spt as read');
-  assert.equal(unwrap(await unmarshalString(`<w:drawing xmlns:w="${W}"/>`)).TYPE_NAME, 'org_docx4j_wml.Drawing', 'each of the 61 is a valid root now, as docx4j\'s root classes are');
-  console.log('CR-009: 61 WordprocessingML elements declared globally as docx4j roots them, and CR-017 M7\'s nine beyond them; kept mc branches typed as docx4j types them OK');
+  assert.equal(unwrap(await unmarshalString(`<w:drawing xmlns:w="${W}"/>`)).TYPE_NAME, 'org_docx4j_wml.Drawing', 'each of the 62 is a valid root now, as docx4j\'s root classes are');
+  console.log('CR-009: 62 WordprocessingML elements declared globally as docx4j roots them, and CR-017 M7\'s nine beyond them; kept mc branches typed as docx4j types them OK');
 }
 
 // docx4j CR-051 (xsd 1cff2cd5c): mc:AlternateContent is admitted in EG_ContentBlockContent,
@@ -1030,7 +1030,7 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
       assert.deepEqual(['', '.', '+', '-', '+.', '10206.0'].map(read), [0, 0, 0, 0, 0, 10206], 'the forms with no digit as 0 (round 6, group E), and a decimal with no fraction');
     }
   }
-  assert.equal(word, 178, "178 integer attributes on Word's own mappings");
+  assert.equal(word, 180, "180 integer attributes on Word's own mappings (CR-027's two w:spinCount among them)");
   assert.ok(others > 0);
   assert.equal(wordInvalidValue('141.99999999999994', { attributeName: {}, typeInfo: { name: 'Integer' } }, { module: { name: 'org_docx4j_wml' } }, null, new Error()), 141, 'the integer part, not the nearest');
 
@@ -1605,6 +1605,70 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   }
 
   console.log("CR-019: w:stylePaneFormatFilter's sixteen attributes read and written as spelled; w:val optional and unsynchronised; w:stylePaneSortMethod unchanged");
+}
+
+// CR-027: docx4j CR-088's schema. ISO/IEC 29500's password attributes, w:cnfStyle's twelve, and a list level's custom
+// number format, which Word writes in an mc:AlternateContent in the w:lvl: each kept, where 0.10.0 dropped it.
+{
+  const { mcBranchOf } = await import('../dist/builders/wml.mjs');
+  const NS = `xmlns:w="${W}" xmlns:mc="${MC}" xmlns:w14="${W14}"`;
+  const read = async (xml) => {
+    const lost = [];
+    const element = await unmarshalString(xml, { onUnexpectedAttribute: () => lost.push('attribute'), onUnexpectedElement: () => lost.push('element'), onWordReading: (r) => lost.push(r.text) });
+    return { element, value: unwrap(element), lost, written: await marshalString(element) };
+  };
+
+  // The passwords, on both elements, beside the older form's attributes.
+  const PASSWORD = { algorithmName: 'SHA-512', hashValue: [0, 1, 2], saltValue: [3, 4, 5], spinCount: 100000 };
+  const iso = 'w:algorithmName="SHA-512" w:hashValue="AAEC" w:saltValue="AwQF" w:spinCount="100000"';
+  const settings = await read(`<w:settings ${NS}><w:writeProtection ${iso}/><w:documentProtection w:edit="readOnly" w:enforcement="1" ${iso} w:hash="AAEC"/></w:settings>`);
+  assert.deepEqual(settings.lost, []);
+  for (const name of ['writeProtection', 'documentProtection']) {
+    const { algorithmName, hashValue, saltValue, spinCount } = settings.value[name];
+    assert.deepEqual({ algorithmName, hashValue: [...hashValue], saltValue: [...saltValue], spinCount }, PASSWORD, name);
+    const tag = settings.written.match(new RegExp(`<w:${name} [^>]*>`))[0];
+    for (const attribute of iso.split(' ')) assert.ok(tag.includes(attribute), `${name} writes ${attribute}`);
+  }
+  assert.deepEqual([...settings.value.documentProtection.hash], [0, 1, 2], "the older form's w:hash beside it");
+
+  // w:cnfStyle: the twelve as spelled, w:val optional, neither kept in step with the other.
+  const TWELVE = ['firstRow', 'lastRow', 'firstColumn', 'lastColumn', 'oddVBand', 'evenVBand', 'oddHBand', 'evenHBand', 'firstRowFirstColumn', 'firstRowLastColumn', 'lastRowFirstColumn', 'lastRowLastColumn'];
+  const twelve = TWELVE.map((name, i) => `w:${name}="${['1', '0', 'true', 'off'][i % 4]}"`);
+  const cnf = (attributes) => read(`<w:p ${NS}><w:pPr><w:cnfStyle ${attributes}/></w:pPr></w:p>`);
+  const alone = await cnf(twelve.join(' '));
+  assert.deepEqual(alone.lost, []);
+  assert.deepEqual(TWELVE.map((name) => alone.value.pPr.cnfStyle[name]), TWELVE.map((_, i) => ['1', '0', 'true', 'off'][i % 4]));
+  assert.equal(alone.value.pPr.cnfStyle.val, undefined);
+  for (const attribute of twelve) assert.ok(alone.written.includes(attribute), attribute);
+  assert.doesNotMatch(alone.written, /w:val=/, 'no w:val made up');
+  const both = await cnf('w:val="100000000000" w:firstRow="0"');
+  assert.match(both.written, /<w:cnfStyle w:firstRow="0" w:val="100000000000"\/>/, 'disagreeing, written as given');
+
+  // A level's custom format as Word writes it: no numFmt, both branches typed and kept, and the Choice is Word's.
+  const level = (numFmt) => read(`<w:numbering ${NS} mc:Ignorable="w14"><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/>${numFmt}<w:lvlText w:val="%1."/></w:lvl></w:abstractNum></w:numbering>`);
+  const FORMAT = '001, 002, 003, ...';
+  const word = await level(`<mc:AlternateContent><mc:Choice Requires="w14"><w:numFmt w:val="custom" w:format="${FORMAT}"/></mc:Choice><mc:Fallback><w:numFmt w:val="decimal"/></mc:Fallback></mc:AlternateContent>`);
+  assert.deepEqual(word.lost, []);
+  const lvl = word.value.abstractNum[0].lvl[0];
+  assert.equal(lvl.numFmt, undefined, 'a level in Word\'s form has no numFmt of its own');
+  assert.equal(lvl.alternateContent.PARENT, lvl);
+  const [choice] = lvl.alternateContent.choice;
+  const custom = choice.any[0].value;
+  assert.deepEqual([custom.TYPE_NAME, custom.val, custom.format, custom.PARENT === choice], ['org_docx4j_wml.NumFmt', 'custom', FORMAT, true]);
+  assert.deepEqual([lvl.alternateContent.fallback.any[0].value.TYPE_NAME, lvl.alternateContent.fallback.any[0].value.val], ['org_docx4j_wml.NumFmt', 'decimal']);
+  assert.equal(mcBranchOf(lvl.alternateContent)[0].value, custom, 'mcBranchOf takes the w14 Choice');
+  assert.match(word.written, /<w:start w:val="1"\/><mc:AlternateContent><mc:Choice Requires="w14"><w:numFmt w:format="001, 002, 003, \.\.\." w:val="custom"\/><\/mc:Choice><mc:Fallback><w:numFmt w:val="decimal"\/><\/mc:Fallback><\/mc:AlternateContent><w:lvlText /);
+  for (const [xml, val, format] of [[`<w:numFmt w:val="custom" w:format="${FORMAT}"/>`, 'custom', FORMAT], ['<w:numFmt w:val="bahtText"/>', 'bahtText', undefined], ['<w:numFmt w:val="dollarText"/>', 'dollarText', undefined]]) {
+    const bare = await level(xml);
+    assert.deepEqual(bare.lost, []);
+    const { numFmt } = bare.value.abstractNum[0].lvl[0];
+    assert.deepEqual([numFmt.val, numFmt.format], [val, format]);
+    assert.ok(bare.written.includes(`w:val="${val}"/>`), `${val} written, where 0.10.0 wrote <w:numFmt/>`);
+  }
+  // A value no edition has is still refused, reported and left out.
+  const unknown = await level('<w:numFmt w:val="nonsense"/>');
+  assert.deepEqual([unknown.lost, unknown.value.abstractNum[0].lvl[0].numFmt.val], [['nonsense'], undefined]);
+  console.log("CR-027: ISO's passwords, w:cnfStyle's twelve and a level's custom number format, in Word's mc:AlternateContent and bare, read typed and written whole OK");
 }
 
 // CR-020: a character XML 1.0 excludes, refused when the facade writes a string.
