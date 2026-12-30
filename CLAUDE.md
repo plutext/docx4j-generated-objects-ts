@@ -474,7 +474,7 @@ added to `wml.xsd`, each lost by a save up to 0.10.0:
 - **A level in Word's form has no `numFmt`.** `mcBranchOf(lvl.alternateContent)` gives Word's branch. Numbering it is core-ts's.
 - **The gate:** every fidelity hash identical, and 271 of 271 parts of docx4j's rounds saved whole, where 0.10.0 changes 46.
 
-CR-028 (implemented 2026-12-30, D1 (a) decided by Jason; not released) reads a date `xsd:dateTime` refuses as Word 365 does, in the five
+CR-028 (implemented 2026-12-30, D1 (a) decided by Jason; released in 0.11.1) reads a date `xsd:dateTime` refuses as Word 365 does, in the five
 date attributes of Word's own mappings (`w:date` on `CTTrackChange` and `CTMoveBookmark`, both `dateUtc`s, `w:fullDate`). Up to 0.11.0 one
 such date failed its whole part; Word refuses no document for one.
 - **The reading:** in `wordInvalidValue` (`wordDateText`), the shapes Word's two rounds measured. `2024-02-03` is midnight with no zone,

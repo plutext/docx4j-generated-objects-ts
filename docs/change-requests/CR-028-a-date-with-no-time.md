@@ -1,6 +1,7 @@
 # CR-028: A malformed date, read as Word reads it
 
-**Status:** Implemented 2026-12-30, not released. D1 decided by Jason the same day as (a) (section 4).
+**Status:** Released in 0.11.1 (2026-12-31, tag `8222e17`), after core-ts's go (section 5). Implemented 2026-12-30 as `2b4544b`, D1 decided by
+Jason the same day as (a) (section 4).
 **Requested by:** docx4j-core-ts, 2026-12-30, on Jason's word there ("have the objects agent fix the tracked change dated without a time
 issue"). Jason widened it the same day to every date that fails a part: "measure what Word does with a malformed date", then D1.
 **Depends on:** nothing. No change to the runtime, the compiler or `modules/`.
@@ -104,6 +105,9 @@ What to do with the dates other than one with no time. Jason, 2026-12-30: **(a)*
 - **17 wrong versions of the rule** each fail one of the two, among them each form dropped, an offset dropped or its sign lost, a `Z` added,
   noon, a zero field held, and the kind or the record wrong.
 - **Typecheck and the full `npm test`** pass on Node 24. The 341 fidelity hashes are identical to npm's 0.11.0.
+- **core-ts's go**, on `2b4544b`: its suite passes but for its own test of the old refusal. It read and saved 3,756 files under 0.11.0 and under
+  this, about 43,850 parts, and one file differs: docx4j's date-forms probe, which 0.11.0 couldn't load. 126 files fail to read or load under
+  both, and are compared only as far as they read.
 - **core-ts's `revisionDateOf` gave `Invalid Date`** for a date with no zone, on 0.11.0 already: it tested `timezone` against `undefined`, and
   the runtime's unset is `NaN`. core-ts has fixed it there.
 - **Not checked:** whether Word opens this package's own save of such a file; a browser; what Word displays for these dates, as distinct from
