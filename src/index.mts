@@ -715,6 +715,41 @@ function wordMeasure(text: string, measure: WordMeasure): MeasureReading | undef
   return undefined;
 }
 
+/**
+ * The date forms Word 365 reads that `xsd:dateTime` refuses, as its save writes them (CR-028 section 2.2). A time without its
+ * seconds, an offset without its colon, or fields that make no date or time (`2024-02-30`, hour 24):
+ */
+const DATE_AND_TIME = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})(?::([0-9]{2})(\.[0-9]+)?)?(?:(Z)|([+-])([0-9]{2}):?([0-5][0-9]))?$/;
+/** A day alone. A zone after it, or a time after a space, is not read. */
+const DAY_ALONE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:Z|[+-][0-9]{2}:[0-9]{2}| [0-9]{2}:[0-9]{2}:[0-9]{2})?$/;
+const DAY_COMPACT = /^([0-9]{4})([0-9]{2})([0-9]{2})$/;
+/** A year, or a year and month: the first of it. */
+const YEAR_OR_MONTH = /^([0-9]{4})(?:-([0-9]{2}))?$/;
+/** An unpadded month (`2024-2-3T10:11:12Z`), which stops Word at the year: its 1 January. */
+const MONTH_UNPADDED = /^([0-9]{4})-[0-9]-[0-9]{1,2}(?:T.*)?$/;
+
+/**
+ * What Word 365 reads for a date `xsd:dateTime` refuses, spelled as `xsd:dateTime` has it (CR-028), or undefined where it reads
+ * nothing: `""`, `yesterday`, `03/02/2024`, a space before it, or a zero year, month or day (LibreOffice's `0-00-00T00:00:00Z`).
+ * A form Word wasn't measured on, and none of these patterns has, is undefined too.
+ */
+function wordDateText(text: string): string | undefined {
+  const [, year, month = '01', day = '01', hour = '00', minute = '00', second = '00', fraction = '', z = '', sign, zoneHour, zoneMinute] =
+    DATE_AND_TIME.exec(text) ?? DAY_ALONE.exec(text) ?? DAY_COMPACT.exec(text) ?? YEAR_OR_MONTH.exec(text) ?? MONTH_UNPADDED.exec(text) ?? [];
+  if (year === undefined || [year, month, day].some((field) => Number(field) === 0)) return undefined;
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}${fraction}${sign ? `${sign}${zoneHour}:${zoneMinute}` : z}`;
+}
+
+/** The calendar for a date there isn't, which the runtime's parse refuses and its print writes as held: `wordDateText`'s fields. */
+function impossibleDate(dateText: string): Jsonix.XML.Calendar {
+  const [, year, month, day, hour, minute, second, fraction, z, sign, zoneHour, zoneMinute] = DATE_AND_TIME.exec(dateText)!;
+  const offset = Number(zoneHour) * 60 + Number(zoneMinute);
+  return {
+    year: Number(year), month: Number(month), day: Number(day), hour: Number(hour), minute: Number(minute), second: Number(second),
+    fractionalSecond: fraction ? Number(fraction) : 0, timezone: z ? 0 : sign ? (sign === '-' ? -offset : offset) : NaN,
+  };
+}
+
 /** For each class, its attributes in `WORD_MEASURES` (its own and its base types'), by property name (CR-025 section 4.1). */
 const measuresByClass = new Map<string, ReadonlyMap<string, WordMeasure>>();
 
@@ -765,10 +800,14 @@ const widthTypes = new WeakMap<Element, 'dxa' | 'pct'>();
  *   percents. The width's `w:type` then becomes `dxa` or `pct`: noted here against the element, and
  *   set by the facade's unmarshal `onElement` once both attributes are read. A unit form Word
  *   refuses (`10MM`, `1e1mm`, `10px`, `10 mm`) is dropped, as any other letters are.
+ * - A date `xsd:dateTime` refuses (a tracked change's or a comment's `w:date`, a date control's `w:fullDate`, `dateUtc`;
+ *   CR-028) is what Word 365 reads: `2024-02-03` is that midnight, with no zone, `2024-02` the first of the month,
+ *   `2024-02-03T10:11Z` has no seconds. A date there isn't (`2024-02-30T10:11:12Z`, hour 24) is held, and saved, as written.
+ *   Where Word reads nothing (`""`, LibreOffice's `0-00-00T00:00:00Z`) the value is dropped; Word saves 1 January 1900. Measured
+ *   on `w:date`; a `w:fullDate` is read alike, though Word's save takes that from the control's text and doesn't show its reading.
  * - In every other mapping (DrawingML, VML, SpreadsheetML, ...), an integer `strictIntegers` refused
  *   is read by the runtime's own parse, as before it (`0x10` as 16, `""` as 0), or refused with its
- *   error. Anything else is refused as before (the error is rethrown): other simple types, whose
- *   Word reading is unmeasured, and every other type of every other mapping.
+ *   error. Every other type of every other mapping is refused as before (the error is rethrown).
  * Exported for a caller with its own `onInvalidValue` that wants to compose it. Such a caller gets a
  * width's type when it reads through a facade unmarshal function, whose `onElement` sets it.
  */
@@ -776,9 +815,12 @@ export function wordInvalidValue(text: string, propertyInfo: Jsonix.AttributePro
   return readWordValue(text, propertyInfo, classInfo, node, error).value;
 }
 
-/** `wordInvalidValue`'s reading, and for a measure read from a unit or a percentage, its record's kind (CR-025 D3). */
+/**
+ * `wordInvalidValue`'s reading; for a measure read from a unit or a percentage (CR-025 D3) and for a date (CR-028), its
+ * record's kind; and for a date, the record's value, since the model's is an object.
+ */
 function readWordValue(text: string, propertyInfo: Jsonix.AttributePropertyInfo, classInfo: Jsonix.ClassInfo, node: Element, error: Error):
-  { readonly value: unknown; readonly kind?: MeasureReading['kind'] } {
+  { readonly value: unknown; readonly kind?: WordReading['kind']; readonly recorded?: string } {
   const typeInfo = propertyInfo.typeInfo;
   if (!WORD_READ_MODULES.has(classInfo.module.name)) {
     // jsonix-CR-012: strictIntegers refused what the runtime's own parse reads; read it as before.
@@ -792,6 +834,13 @@ function readWordValue(text: string, propertyInfo: Jsonix.AttributePropertyInfo,
     if (read === undefined) return { value: wordInteger(text) };
     if (read.widthType !== undefined) widthTypes.set(node, read.widthType);
     return { value: read.value, kind: read.kind };
+  }
+  if (typeInfo.name === 'DateTime' && typeInfo.parse) {
+    const recorded = wordDateText(text);
+    if (recorded === undefined) return { value: undefined, kind: 'value.kept.invalid' };
+    let value: unknown;
+    try { value = typeInfo.parse(recorded); } catch { value = impossibleDate(recorded); }
+    return { value, kind: 'value.kept.invalid', recorded };
   }
   if (typeInfo.CLASS_NAME !== 'Jsonix.Model.EnumLeafInfo') throw error;
   if (typeInfo.name === 'org_docx4j_wml.UnderlineEnumeration' && BOOLEAN_FORMS.has(text)) return { value: 'none' };
@@ -807,8 +856,8 @@ export interface WordReading {
   readonly text: string;
   /**
    * What the model holds instead: `true` for a boolean; `'none'` for `w:u`'s on/off words; an integer's
-   * integer part (CR-015); a measure's twips, half-points or fiftieths of a percent (CR-025); undefined
-   * where the value was dropped.
+   * integer part (CR-015); a measure's twips, half-points or fiftieths of a percent (CR-025); for a date (CR-028), what
+   * the model's calendar holds, as text (`'2024-02-03T00:00:00'` for `2024-02-03`); undefined where the value was dropped.
    */
   readonly value: boolean | string | number | undefined;
   /**
@@ -820,6 +869,7 @@ export interface WordReading {
    * For a measure (CR-025), `'value.universal'` for a universal measure (`"10mm"` read as 567 twips), and
    * `'value.percentage'` for a table width's percentage (`"50%"` read as 2500); a width so read is given
    * the type `dxa` or `pct`. A unit form Word refuses (`"10MM"`) is `'value.refused'`.
+   * For a date (CR-028), `'value.kept.invalid'`, a dropped one too: Word opens the document, whatever the date.
    */
   readonly kind: 'value.kept.exact' | 'value.kept.invalid' | 'value.truncated' | 'value.refused' | 'value.universal' | 'value.percentage';
 }
@@ -1113,12 +1163,12 @@ function readOnceTrimmed(text: string, typeInfo: Jsonix.TypeInfo): boolean {
 function reportingWordReadings(onWordReading: (reading: WordReading) => void): NonNullable<Jsonix.UnmarshallerOptions['onInvalidValue']> {
   return (text, propertyInfo, classInfo, node, error) => {
     const read = readWordValue(text, propertyInfo, classInfo, node, error);
-    const value = read.value as WordReading['value'];
+    const value = (read.recorded ?? read.value) as WordReading['value'];
     const kind: WordReading['kind'] = read.kind ?? (INTEGER_TYPES.has(propertyInfo.typeInfo.name)
       ? (value === undefined ? 'value.refused' : NO_DIGITS.test(text) ? 'value.kept.invalid' : 'value.truncated')
       : (readOnceTrimmed(text, propertyInfo.typeInfo) ? 'value.kept.exact' : 'value.kept.invalid'));
     onWordReading({ element: node, attribute: propertyInfo.attributeName, text, value, kind });
-    return value;
+    return read.value;
   };
 }
 

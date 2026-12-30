@@ -810,9 +810,10 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   const inDocument = (inner) => `<w:document xmlns:w="${W_}" xmlns:wp="${WP_}"><w:body><w:p><w:r><w:rPr><w:b w:val="yes"/></w:rPr>${inner}</w:r></w:p></w:body></w:document>`;
   await assert.rejects(unmarshalString(inDocument('<w:drawing><wp:anchor behindDoc="FALSE"/></w:drawing>')), /behindDoc/, 'wp:anchor behindDoc="FALSE" fails the part');
   await assert.rejects(unmarshalString(inDocument('<w:drawing><wp:inline><wp:docPr id="1" name="x" hidden="yes"/></wp:inline></w:drawing>')), /hidden/, 'wp:docPr hidden="yes" too');
-  // A refused wml integer is CR-015's: a form Word refuses is dropped. Another simple type still fails the part.
+  // A refused wml integer is CR-015's, a date CR-028's: a form Word can't read is dropped. The runtime refuses no other type of
+  // attribute these mappings have, so none fails its part.
   assert.equal((await rPrOf('<w:sz w:val="big"/>')).sz.val, undefined, 'a refused wml integer is dropped (CR-015)');
-  await assert.rejects(unmarshalString(`<w:document xmlns:w="${W_}"><w:body><w:p><w:ins w:id="1" w:author="a" w:date="bogus"><w:r><w:t>x</w:t></w:r></w:ins></w:p></w:body></w:document>`), /date/, 'a refused wml dateTime fails as before');
+  assert.equal(unwrap(unwrap(await unmarshalString(`<w:p xmlns:w="${W_}"><w:ins w:id="1" w:author="a" w:date="bogus"/></w:p>`)).content[0]).date, undefined, 'a refused wml dateTime is dropped (CR-028)');
   // Every facade unmarshal: a flat OPC package and a wml() fragment.
   const flatBold = `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData>${inDocument('')}</pkg:xmlData></pkg:part></pkg:package>`;
   const flatPart = (await unmarshalPackage(flatBold)).value.part[0].xmlData.any;
@@ -1669,6 +1670,83 @@ assert.equal(IGNORABLE_PREFIX_ALIASES.x, SML, 'the alias table is exported, as N
   const unknown = await level('<w:numFmt w:val="nonsense"/>');
   assert.deepEqual([unknown.lost, unknown.value.abstractNum[0].lvl[0].numFmt.val], [['nonsense'], undefined]);
   console.log("CR-027: ISO's passwords, w:cnfStyle's twelve and a level's custom number format, in Word's mc:AlternateContent and bare, read typed and written whole OK");
+}
+
+// CR-028: a date xsd:dateTime refuses in a date attribute of Word's own, which failed the part up to 0.11.0, read as Word 365 reads it.
+// Here, docx4j's probe (its CR-067 section 12.2, test/fixtures/cr067-dates/) and each attribute; test/word365-dates.mjs has the round.
+{
+  const { wordInvalidValue } = await import('../dist/index.mjs');
+  const NS = `xmlns:w="${W}" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du"`;
+  const clockOf = ({ year, month, day, hour, minute }) => [year, month, day, hour, minute];
+  const datesOf = (value, found = []) => {
+    if (Array.isArray(value)) for (const v of value) datesOf(v, found);
+    else if (value && typeof value === 'object') for (const [key, v] of Object.entries(value)) {
+      if (key === 'PARENT') continue;
+      if (['date', 'fullDate'].includes(key) && v?.year !== undefined) found.push(v); else datesOf(v, found);
+    }
+    return found;
+  };
+
+  // The probe against Word's save of it, the oracle: three revisions and three date controls, to the minute, as Word keeps them.
+  // (Each control's text is its value, and Word's save takes w:fullDate from the text: CR-028 section 2.3.)
+  const part = (which) => readFileSync(new URL(`./fixtures/cr067-dates/${which}/word/document.xml`, import.meta.url), 'utf8');
+  const records = [];
+  const element = await unmarshalString(part('source'), { onWordReading: (r) => records.push([r.element.nodeName, r.attribute.localPart, r.text, r.value, r.kind]) });
+  const word = datesOf(await unmarshalString(part('word365'), { onWordReading: () => assert.fail("Word's save has nothing to read by rule") }));
+  assert.equal(word.length, 6);
+  assert.deepEqual(datesOf(element).map(clockOf), word.map(clockOf), "each date's clock is the one Word's save writes");
+  assert.deepEqual(records, [['w:ins', 'date'], ['w:date', 'fullDate']].map((at) => [...at, '2024-02-03', '2024-02-03T00:00:00', 'value.kept.invalid']));
+  const written = await marshalString(element);
+  assert.deepEqual([...written.matchAll(/ w:(?:date|fullDate)="([^"]*)"/g)].map((m) => m[1]), [1, 2].flatMap(() => ['2024-02-03T00:00:00', '2025-06-07T08:09:10', '2025-01-02T03:04:05Z']), 'written with its midnight, the others as read');
+  await unmarshalString(written, { onWordReading: () => assert.fail('read again, nothing read by rule') });
+
+  // Every date attribute of Word's own mappings, with no callback passed: the same value as the midnight written out.
+  const W16CEX = 'http://schemas.microsoft.com/office/word/2018/wordml/cex';
+  const ATTRIBUTES = {
+    'org_docx4j_wml.CTTrackChange.date': [(v) => `<w:p ${NS}><w:ins w:id="1" w:author="A" w:date="${v}"/></w:p>`, (value) => unwrap(value.content[0]).date],
+    'org_docx4j_wml.CTTrackChange.dateUtc': [(v) => `<w:p ${NS}><w:ins w:id="1" w:author="A" w16du:dateUtc="${v}"/></w:p>`, (value) => unwrap(value.content[0]).dateUtc],
+    'org_docx4j_wml.CTSdtDate.fullDate': [(v) => `<w:p ${NS}><w:sdt><w:sdtPr><w:date w:fullDate="${v}"/></w:sdtPr></w:sdt></w:p>`, (value) => datesOf(value)[0]],
+    'org_docx4j_wml.CTMoveBookmark.date': [(v) => `<w:p ${NS}><w:moveFromRangeStart w:id="1" w:name="m" w:author="A" w:date="${v}"/></w:p>`, (value) => unwrap(value.content[0]).date],
+    'org_docx4j_w16cex.CTCommentExtensible.dateUtc': [(v) => `<w16cex:commentsExtensible xmlns:w16cex="${W16CEX}"><w16cex:commentExtensible w16cex:durableId="00000001" w16cex:dateUtc="${v}"/></w16cex:commentsExtensible>`, (value) => value.commentExtensible[0].dateUtc],
+  };
+  const FORMS = {
+    '2024-02-03Z': '2024-02-03T00:00:00', '2024-02-03+11:00': '2024-02-03T00:00:00', '2024-02-03 10:11:12': '2024-02-03T00:00:00', 20240203: '2024-02-03T00:00:00',
+    '2024-02': '2024-02-01T00:00:00', 2024: '2024-01-01T00:00:00', '2024-2-3T10:11:12Z': '2024-01-01T00:00:00',
+    '2024-02-03T10:11': '2024-02-03T10:11:00', '2024-02-03T10:11Z': '2024-02-03T10:11:00Z', '2024-02-03T10:11:12+0500': '2024-02-03T10:11:12+05:00',
+    '2024-02-30T10:11:12Z': '2024-02-30T10:11:12Z', '2024-13-01T10:11:12.5Z': '2024-13-01T10:11:12.5Z', '2024-02-03T24:00:00Z': '2024-02-03T24:00:00Z', '2024-02-30': '2024-02-30T00:00:00',
+    '': undefined, '0-00-00T00:00:00Z': undefined, '0000-00-00T00:00:00Z': undefined, '2024-00-03': undefined, '2024-02-00': undefined, yesterday: undefined, '03/02/2024': undefined,
+    ' 2024-02-03': undefined, '2024-02-03T10:11:12Z ': undefined, '2024-02-03T10': undefined,
+  };
+  const { typeInfos } = await getContext();
+  const declared = Object.values(typeInfos).filter((t) => /^org_docx4j_(wml|w14|w15|w15symex|w16|w16cex|w16cid)$/.test(t.module?.name) && Array.isArray(t.properties))
+    .flatMap((t) => t.properties.filter((q) => q.attributeName && q.typeInfo?.name === 'DateTime').map((q) => `${t.name}.${q.name}`));
+  assert.deepEqual(declared.sort(), Object.keys(ATTRIBUTES).sort(), 'the date attributes of the mappings Word reads');
+  for (const [name, [xmlOf, dateOf]] of Object.entries(ATTRIBUTES)) {
+    const alone = dateOf(unwrap(await unmarshalString(xmlOf('2024-02-03'))));
+    assert.deepEqual([alone.hour, alone.minute, alone.second, alone.timezone], [0, 0, 0, NaN], name);
+    assert.deepEqual(alone, dateOf(unwrap(await unmarshalString(xmlOf('2024-02-03T00:00:00')))), name);
+    // The other forms, each with what a save writes: undefined where the value is dropped. No text fails the part.
+    for (const [text, saved] of Object.entries(FORMS)) {
+      const reports = [];
+      const read = await unmarshalString(xmlOf(text), { onWordReading: (r) => reports.push([r.text, r.value, r.kind]) });
+      assert.deepEqual(reports, [[text, saved, 'value.kept.invalid']], `${name} ${JSON.stringify(text)}`);
+      for (const tree of [read, deepCopy(read)]) assert.equal(/ (?:w|w16du|w16cex):(?:date|dateUtc|fullDate)="([^"]*)"/.exec(await marshalString(tree))?.[1], saved, `${name} ${JSON.stringify(text)}, written`);
+    }
+  }
+  // A date there isn't is held in the calendar's own fields; one there is, is the runtime's calendar.
+  const [insertionOf, insertionDate] = ATTRIBUTES['org_docx4j_wml.CTTrackChange.date'];
+  const held = async (text) => insertionDate(unwrap(await unmarshalString(insertionOf(text))));
+  assert.deepEqual(await held('2024-02-30T10:11:12.5-0330'), { year: 2024, month: 2, day: 30, hour: 10, minute: 11, second: 12, fractionalSecond: 0.5, timezone: -210 });
+  assert.deepEqual(await held('2024-02-30'), { year: 2024, month: 2, day: 30, hour: 0, minute: 0, second: 0, fractionalSecond: 0, timezone: NaN });
+  assert.equal((await held('2024-02-03T24:00:00Z')).timezone, 0);
+  assert.deepEqual(await held('2024-02-03T10:11:12+0500'), await held('2024-02-03T10:11:12+05:00'));
+
+  // Any other mapping's dates are as before, and a caller's own onInvalidValue comes first.
+  await assert.rejects(unmarshalString('<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cm authorId="0" dt="2024-02-03" idx="1"/></p:cmLst>'), /does not match/, "a presentation comment's dt");
+  const [insOf, dateOf] = ATTRIBUTES['org_docx4j_wml.CTTrackChange.date'];
+  assert.equal(dateOf(unwrap(await unmarshalString(insOf('2024-02-03'), { onInvalidValue: () => undefined, onWordReading: () => assert.fail('not called beside its own') }))), undefined);
+  assert.equal(dateOf(unwrap(await unmarshalString(insOf('2024-02-03'), { onInvalidValue: (...a) => wordInvalidValue(...a) }))).day, 3, "a caller's composing wordInvalidValue");
+  console.log(`CR-028: a date xsd:dateTime refuses read as Word 365 reads it, or left out, in the ${declared.length} date attributes of Word's own mappings OK`);
 }
 
 // CR-020: a character XML 1.0 excludes, refused when the facade writes a string.

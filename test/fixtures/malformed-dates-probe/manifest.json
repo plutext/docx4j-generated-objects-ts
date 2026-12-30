@@ -1,0 +1,668 @@
+{
+ "md-00-control": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03T10:11:12Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "68336374b614b8f5fff75f83abb5effff793aef03fd0d3d4645b07f040d6fa4c",
+   "packageSha256": "80dcb8aa681a058378c56a4d43dceceda09db8df13161a6181bec5490ae938da"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "4cbeb37a101c93b518482e2c6663bef14c2f9c0748f604d7a9d624e385510810",
+   "packageSha256": "e1d7971823a4d3f6afbb61443e5a45fd43c98f7b3dabfbe0aa3b559b0812f89d"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-01-ins-alone": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "77f33635715eee9cfa0d8c243d6600fc3763d684f5252a15c70bd78c22f921da",
+   "packageSha256": "33830fc5d9bbcd693067cefc01493088a01f2004b701bbfe5543f4e9da4df900"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "51200327244bef6655e33bdfeb50c3a81d665ed8cc796b285bb6c06bf995427a",
+   "packageSha256": "d65a2f04cb4e5282c09721303239b6b994401cdff77313ab385439c986d8a31e"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-02-ins-alone-z": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "1cde662c9abc543579518c13de5eccdd914e006490a554a00a18af12179f60ba",
+   "packageSha256": "c7c4c216723cddf5ed3b8ba27bb2807a954607a59bdf31d2391bc87f33cc6f1e"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "d3647bd6f84fc404bd63fde9de6e9fdd10b0301b5f9ba62c2d161d2030ae35bb",
+   "packageSha256": "de45d8e14d986c3bf67a50fc09f98107c4ba7d72692569a5a35650d3fdb3dfb3"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-03-ins-alone-offset": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03+05:00",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "727902be41d351131b33ceb7b0f234bf79df2de615674eacccae107c4318756a",
+   "packageSha256": "ccdd5c87f3647a0dc7bfdd5209c3aaa7124cd84549073817ac6dc449cc78877c"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "1fd76fd7850b1153533822fd7fd5b98cdd2d3157593c3cfbd367a170f13eba57",
+   "packageSha256": "046bea0a2305e09aa7dc0e46f40b040f972cdf0858c757e414f842c2b5b7f0cf"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-04-ins-year-month": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "e65d34fd73e4cc6c14a9c0105597b9f50d165be0881d78bb35684db0bde034a1",
+   "packageSha256": "a114cc363774c5a053815461275e7ad34bc1cc4b142a6972e8c48dcf36c80603"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "85e723c23299a783a203e06a2055ff53a1f235f3af1a60699cb5cece2a5a8f8e",
+   "packageSha256": "00e8fe513ad793425d886a743e21ed71d75a408e463089c704b55e8ab01e731e"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-05-ins-year": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "d076244e6128100508f4ded6ec86df000057ca97edbcce209bbd3653d375150f",
+   "packageSha256": "dc8d41609bc8cf032e6c6b997f180211987807aaaebd28f90a648a4957948138"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "9c32bc5b21fffd5d4666f4f6267033224be8066972d9bb6bca1158d66ce2cb65",
+   "packageSha256": "8973c37e7253cb368535784a748dc4c3eb10ff9939741850778ac4d8a47ea0ac"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-06-ins-no-seconds": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03T10:11",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "ba1852915b8f4fd8d92847d8a97ce8526d2fc1cb480d621d046c66d29cb5bd08",
+   "packageSha256": "299dc713c77d5d47f9cec400b2a9d8eb5c12e55d1c25daa86b0c20acad78b296"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "23caa64d4a0c138d9e6317afa00e5c7b4aa93099a47c07fe5e03f181eb43a08a",
+   "packageSha256": "6bd58c6639a82c6c5d9a7d6996973cd66b2d90aa8c02d946a4c32208653e80bd"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-07-ins-no-seconds-z": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03T10:11Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "7be21d7622277a02ca671f52ff08269d31164adb04b16263a339ff97018dbd13",
+   "packageSha256": "cccf43fa0aa06029166ba77915677c4b9a30aceb6fde27b10cbace70b84f3d07"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "21cc810acec4c4c6a4f2725ee1e8a01544b6525ea31095ee1f13dc93a4d5c4fb",
+   "packageSha256": "5f918e456711fe57ef7e3d93d2df58c4dd9e8772be1e497a8797ec67b1b7bd69"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-08-ins-space": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03 10:11:12",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "c1fb873fafef5b35e06869e3c9a21d4998b8840cd5902f0f587980ee66a9f2ac",
+   "packageSha256": "61e83c339dc39665ec536d903035c60438c4a00d9f49675a0c0e7cef449a1722"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "0f2f2a49bc1e10202567595850b64094a1ed35e406a5377dc2599ea1b87f4f22",
+   "packageSha256": "ae051f3ff093510e40d787886fc72a089ecf3f514ef3fb5503e35b5a40377e06"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-09-ins-compact": {
+  "attribute": "w:ins/@w:date",
+  "value": "20240203",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "3048f6cc83585f7fd31e29bc0bb4a202e52ead6a1a7ec9088a932dc6a5ac7dfc",
+   "packageSha256": "f84c0dfc0d5d0fe09487c5de4b94b5d95e132440e359cf92366b0d39b3889538"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "7a1d6bbf898c9b4c8b66a01e3431ca18d731a68e3e0d3d042f1faad5216e781c",
+   "packageSha256": "2f2175bb94d793e7972fe2b65d9a1445975ec96b8fecb6d6377b9601ff72b238"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-10-ins-unpadded": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-2-3T10:11:12Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "34e1bbbc45495a5e9c12b944637c0eaeeea49258cc1ad34d5a6a3758e9b579f6",
+   "packageSha256": "7ba9add4f9e1b57f5b01144677e685d014a19f00ebccea3093b43c1ebda879f2"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "f9a58a02a141c3009bf241da527f9772a4c595868e68e674945da185242b27b0",
+   "packageSha256": "db7f3015933b80b27b2c2a85661b6a220816bcfbebb4dcf4244de790bc6d059a"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-11-ins-offset-no-colon": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03T10:11:12+0500",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "120f221048bc2624aab7bc4a733fc054709aadbd7e7eb303aa68fd41728716db",
+   "packageSha256": "0ebd7dd56844cf4aec5e11d25c99ba1433ba2f83165a4858206519313ff03489"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "e0d8b0ed4fc63a26fc35bc406f8165c55ecdf826960212066889bd7f58bb1443",
+   "packageSha256": "9082703885f03115512fcaca815df2da181aec9888332e328727beddb8c9449c"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-12-ins-slashes": {
+  "attribute": "w:ins/@w:date",
+  "value": "03/02/2024",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "b3030510156e2e73264c7ebcf66d97af1813f682c6efb93aeccfbca2ffc4b63d",
+   "packageSha256": "4fbcb6d4c5275932a39d10c61c84b646e96433acd361b6f2ca37d8a93d68f7da"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "fffbbd5ca05c5e850a8fdcbc8a06f8a5924515416f7dc1566c15edfb914e1d71",
+   "packageSha256": "18d6af7ad1e91946bdea1a0dd0e5beaefb4190ee0be583fc3ec835a05f4b9be2"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-13-ins-no-such-day": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-30T10:11:12Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "1616e0e18607b6d0dd44d09bcb522c6653291693e188c8c45f9495e2ba077204",
+   "packageSha256": "4f55cdbab71281b8934a70f275a86e85cff78a9e7b871ab7d846e78e0b6b6184"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "ab10c9f41e50829725f3c48189b40eecb3a36aafbb1d823642e6288700f33236",
+   "packageSha256": "e2b7aca3c51f9298226a69447edbbaa1f77191baaacd7a536a81537e50451fe8"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-14-ins-no-such-month": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-13-01T10:11:12Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "d77e05828d3e4fd8590cedf7da8e8118e8d01b62caae5aaf95e0885e09db8236",
+   "packageSha256": "7d6779053dbea8c6144aa48c1c20003ea8d20ba32cbf3554e53928338cbd788e"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "31a5b6d5725f4bb888d078171d75f8d96685e802749e459dc256ac875fa7769a",
+   "packageSha256": "92f0ce2bdd3455fccdf156cd99c5b5a143d59d69a4fd5c418423c3527b6cad77"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-15-ins-libreoffice": {
+  "attribute": "w:ins/@w:date",
+  "value": "0-00-00T00:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "86ce56654c8efff074024f52a31ee63bc235093d9c5241bd351cdd503106514f",
+   "packageSha256": "497bcdc0d8f1b999ffba802143145b3a606eb10bbf63f2b03dbec44a14023d62"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "9e644b57d2d96ee44a03969cfb3edd7c593c72cdee77ab0ff058167f6fbb96e6",
+   "packageSha256": "e6fdad80a73ebc01c85a63ea0a6285815359134b0524fc017aac010e9c93528f"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-16-ins-zeros": {
+  "attribute": "w:ins/@w:date",
+  "value": "0000-00-00T00:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "667e79a4e03ced2e4ff9fb1bc4b7db9a676e715f60f2910d222314a32a7412ae",
+   "packageSha256": "bf9bb14ba8148bc109973064740b4cff528efe1e722e8f79e18900fef8050ae2"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "f50ba67c2c0b8ffe50d1427f02fd1218cc8e257157b8550f985d6daa0c682822",
+   "packageSha256": "b78c49cb4b1ec3d96177b56a4fbe6ac5f2ed1d8157ad8fd67fa570a904266df4"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-17-ins-hour-24": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03T24:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "0184bd72e5afcc5892fdfcec0a93de14e8b0f74e7f997e614e3717c1189250dc",
+   "packageSha256": "40bf8625ab0d21c28cdbaca1a716b6d0a29b4522ae1bc4b834905cba0eb07d6a"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "82174bbb63955211f796badaefb1c137ebe84df51ed1306dc53395584b00abe8",
+   "packageSha256": "4442b9d1b99ce25d23832c114f32d7e864a3d79002c5a153801d4ab69529deb9"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-18-ins-hour-25": {
+  "attribute": "w:ins/@w:date",
+  "value": "2024-02-03T25:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "a42d280d66a439b91d670cc3b12b1a3c26ff472e8ab8e591b5e39997bfdb3c79",
+   "packageSha256": "f4e0d6939a07244542d624351a1850f1504e8f198a0dda607371a78fae8c0dcd"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "1942b6c0cd5da2c75df6f63dfbc58c55ac9749cc565acccde3a9a3e4d5ee5655",
+   "packageSha256": "9ad81e9a77428a974dbb00ff9b3a612d6188b960a23ec44a4139d66ca61e27d1"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-19-ins-empty": {
+  "attribute": "w:ins/@w:date",
+  "value": "",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "0b87fdae6104b48048d393f131c3453511caf7f614bbcd748bee52d1d1ba81e6",
+   "packageSha256": "223cf244e335a18b90e2e8ea8e0b03fb62970ef23a02e07e44934987b77c9632"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "ecb6bae468323cb3d3df4a3fafa705b51445bb9399a1309b7a8cdea80c8505b0",
+   "packageSha256": "90a45400e6d065fbdf5f6e1057cde791879d242299074c590d116e7cbbc0842b"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-20-ins-word": {
+  "attribute": "w:ins/@w:date",
+  "value": "yesterday",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "697406c9f485527523375fbe11bc01b78ccf82576e83cac9648bf7bfd7d1b619",
+   "packageSha256": "28ab8dc3d4981b19d52e45699fa25a95dc7ec20032126f807bdcf781a937d3a4"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "f8afce45742c47c810a74fdb5ee0a516c5bee695611daf2b66f5837c05b7bbe1",
+   "packageSha256": "dcc9cb9c089fc3c9cc7fa51719d59ef4809f6bde529333da4a936a1efdae346f"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-21-ins-padded": {
+  "attribute": "w:ins/@w:date",
+  "value": " 2024-02-03T10:11:12Z ",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "bb4d8c2b530417fdfc4df161f9a5c74dac93f1d5581f660d0ad5167c66fae384",
+   "packageSha256": "4b3f300529591c58c6821dbedc36345beeae60b9f13244d1439f8986bb70b454"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "deaa9cfeb11a8d57378c233abcbbff2defa1320a18a7d6b64bafc3b4e23cb9e3",
+   "packageSha256": "0813e1a62b16fbba5950ff215319ea3065083ff8f0f8f759d06741f52f607e23"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-43-cmt-alone": {
+  "attribute": "w:comment/@w:date",
+  "value": "2024-02-03",
+  "source": {
+   "part": "word/comments.xml",
+   "partSha256": "7f75c20c81f19b5b036e86ab851d993f4c67623ae500ebdfdf8d465d69562c89",
+   "packageSha256": "7e5736b074aadf2323d292088bc2ebf2190a25ead574bcc3cbf6ec710d1044c4"
+  },
+  "word365": {
+   "part": "word/comments.xml",
+   "partSha256": "46a5a1e18a895f57488d43bd7106e13f3ff3185e4fa608535922e86a1cc7026e",
+   "packageSha256": "ec0afd2c7519fcbd3343370fde08124cffe15d8c2f8cdd0efdf5deace00be6cf"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-44-cmt-libreoffice": {
+  "attribute": "w:comment/@w:date",
+  "value": "0-00-00T00:00:00Z",
+  "source": {
+   "part": "word/comments.xml",
+   "partSha256": "b7202094f880d1c5c422d98eef43c523f765645c4a0ce2576a960ee71679959f",
+   "packageSha256": "2f36045d0dfd4c81bc6aec6f044d60bd95469b84362e338a74462214ea97bb76"
+  },
+  "word365": {
+   "part": "word/comments.xml",
+   "partSha256": "2808cce101bcbddc4b24935a48710b634f429df814a3a187b4c20f72910200ea",
+   "packageSha256": "68ba8da64f69e372efcd1fd6d684e5d7d3337120025f66c7e223f8113be96b66"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-45-cmt-empty": {
+  "attribute": "w:comment/@w:date",
+  "value": "",
+  "source": {
+   "part": "word/comments.xml",
+   "partSha256": "c9613bff7742d9cfb6304fec5fe5963cf2c4e9d1f1091331d353c80258a96a11",
+   "packageSha256": "4c59ec3b431bd426c81012b78a654c408fdd702616196c7c4294e86112726dba"
+  },
+  "word365": {
+   "part": "word/comments.xml",
+   "partSha256": "518b433adb58f37dce5ac714a765764e963a3ddd3881563fbf41e56f27e7177e",
+   "packageSha256": "2a4e5f3fb4e654bafd9ea0913062dbb2dfa4de0bdc4d2945409b9c138da3540a"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-46-rpr-alone": {
+  "attribute": "w:rPrChange/@w:date",
+  "value": "2024-02-03",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "7df8cc013f83b1443ad778876f79c84f2252408f74efb881c0bdbeba1aa79f60",
+   "packageSha256": "70945e2572941d7b478ca4465e940fecb4227c538badb76ad72da1a5f248972c"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "ef7706483b8960d6db1537269ee99c8a5828b16870f55e9632af8fe1d8ca2261",
+   "packageSha256": "1c2f70e746b8d55d90ada0e8e28cb99e6f0ce7439160b2b6a32dba1a623bad6a"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-47-rpr-libreoffice": {
+  "attribute": "w:rPrChange/@w:date",
+  "value": "0-00-00T00:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "1da54dc0681d27eeceb04ba0c7008b1593849ee0b08c3e659b66b8ee41d4ae38",
+   "packageSha256": "c49db4db3cb3d8c9021baaae2ae86125c83e2a961dc345df1c77793ea17ceff5"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "1bb8d80b42baa595c00b629ddb075a0fe9bf682dc90fe66e092b339cb5bb76f0",
+   "packageSha256": "6051494b6edf6bc61bdae0fa8a4a01fc7a73bfb80cc9d6fa1ff3b3a08def6f80"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-48-rpr-empty": {
+  "attribute": "w:rPrChange/@w:date",
+  "value": "",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "30bb36b301eda46ecacf32390eb30d8d0180c41571ee1d19e317bf1b48c58879",
+   "packageSha256": "fb0c3418cf4b0ae6d86765886f4352239a021583c89219bf8679fc2569b0ddae"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "7628826e2672dd2d31475cfc3a0d5d3ce1eb50746516e0fdaa69813de85b5c77",
+   "packageSha256": "31cdedb01bc4c10d18e2c773f25b660fdc8346825887f47db9223421bb6f2250"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-49-utc-alone": {
+  "attribute": "w:ins/@w16du:dateUtc, beside a good w:date",
+  "value": "2024-02-03",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "c1e92fd7bf33c6767c796ec588fa4550058b745bbc930078db73b6268004014b",
+   "packageSha256": "d1b01f942e975f18cc41ea94dfbff85782c5427ea9dcced94890d7f9df3f8495"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "80c618fa56b306b98213e5eacd3f43aba7257e3e6d7de74aaa874fe64db0d0e7",
+   "packageSha256": "b42d15288b9c16770334fab5808c9c5b93adad01a11c3d03a999b63131f17b2e"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-50-utc-libreoffice": {
+  "attribute": "w:ins/@w16du:dateUtc, beside a good w:date",
+  "value": "0-00-00T00:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "21f91249bba589222edaae28a50d8041b84e6358fdd45e3af6f5f9485d8e8746",
+   "packageSha256": "b8f85e722bef9201d9a1175c95593b81b7a559ace59e0200a08b6f434cb2bca7"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "ffebf1773d628ffa2e3c1a30823da2dc5af77e9638c40057453c2a48445fe552",
+   "packageSha256": "a514443ada78076ac6d871d0081c34285e05e8f350f9d62e4124aaf4ea64fc1c"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-51-utc-empty": {
+  "attribute": "w:ins/@w16du:dateUtc, beside a good w:date",
+  "value": "",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "2dbcc76291748da7a3a0df1a1e9095a1927a33ec3d1c4b75aff2bac5a17fc45a",
+   "packageSha256": "3b479f30e4914a75f1e3c2573489695c5d85f3a43066e376377360dd87d9b615"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "a0a2edbba3e3f35207604a44ba5a516bfb17412e714179628008a89c159c1464",
+   "packageSha256": "c4def98928864f27bd2424b0486deb313ed0224a8798960d84e7357a245bcdb0"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-52-mvs-alone": {
+  "attribute": "w:moveFromRangeStart/@w:date",
+  "value": "2024-02-03",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "29bb4af733bac916167808304f6ed92630a47596281bf6f73eec79e30feaa4d7",
+   "packageSha256": "783faae907ad1c0476503fa0848c1956257216c2f96ead78e710cc63e8039cf6"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "750fd1575e403a5584bccb242d6a9ff6769b43e554177a082906db4727f1bfe0",
+   "packageSha256": "5680b84c56db40c39e8872e5da17ee7c4d4333c9187b273855920b74a76afdcd"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-53-mvs-libreoffice": {
+  "attribute": "w:moveFromRangeStart/@w:date",
+  "value": "0-00-00T00:00:00Z",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "63f37a3c080e72324713577b38343acb9e1620b5f04f35c66310cddffd8e7246",
+   "packageSha256": "ce325363a5526f768e1f784cb4eec26ed43f1e6cd030e7ded48e082694de97cb"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "cb1c74e2ef7e59d7dbe3765b1161a40d90c0598b16da8b8879aff142d316a076",
+   "packageSha256": "5a0d12769505b5b222f16e520e8e97b4d40e493461e99c18a2c3d4e51bf11dd8"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md-54-mvs-empty": {
+  "attribute": "w:moveFromRangeStart/@w:date",
+  "value": "",
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "43098f206b3bebaffbee5aed0b09ae63bfc6e550796415fc529fa53fbc8a232d",
+   "packageSha256": "e4588fe44f30a9e2ffd3cceffe23d48bb12a4fd7ce26dad8e75dcc73e2835e74"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "38e73a84f60f675afd606ef664b9e0659dfef3bf53670df5bbe3cbc8686f221d",
+   "packageSha256": "1539e1d7dd39247e84728b11699d945ed52375a79704c18cf5b7335714e06e58"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ },
+ "md2-05-ins-no-date": {
+  "attribute": "w:ins, no w:date",
+  "value": null,
+  "text": null,
+  "source": {
+   "part": "word/document.xml",
+   "partSha256": "c9caad443a3cba9d48df53c9cc45cd4b8b6152bcf6cf0af95dda04410f4181a8",
+   "packageSha256": "e9800055f71fde462cc976d30f6be33fd54935d4863cd6dd29d8b92f576b1480"
+  },
+  "word365": {
+   "part": "word/document.xml",
+   "partSha256": "e180da139f7d422cc5022d2074a57047e22a077928b935171bcfd3b593bd725b",
+   "packageSha256": "93d6b79f68fcf217b548724f62bca286fd130d6e59c0f7bce7e3bb65b933e012"
+  },
+  "word": "16.0.20326.20440",
+  "bridge": "958f35f",
+  "opened": "silent",
+  "dialogs": 0,
+  "complete": true
+ }
+}

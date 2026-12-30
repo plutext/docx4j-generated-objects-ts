@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16sdtfl="http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:sl="http://schemas.openxmlformats.org/schemaLibrary/2006/main" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:cdr="http://schemas.openxmlformats.org/drawingml/2006/chartDrawing" xmlns:c14="http://schemas.microsoft.com/office/drawing/2007/8/2/chart" xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:dsp="http://schemas.microsoft.com/office/drawing/2008/diagram" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:xvml="urn:schemas-microsoft-com:office:excel" xmlns:pvml="urn:schemas-microsoft-com:office:powerpoint" xmlns:cppr="http://schemas.microsoft.com/office/2006/coverPageProps" xmlns:odx="http://opendope.org/xpaths" xmlns:odc="http://opendope.org/conditions" xmlns:odq="http://opendope.org/questions" xmlns:oda="http://opendope.org/answers" xmlns:odi="http://opendope.org/components" xmlns:odgm="http://opendope.org/SmartArt/DataHierarchy" xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography" xmlns:msink="http://schemas.microsoft.com/ink/2010/main" xmlns:cdr14="http://schemas.microsoft.com/office/drawing/2010/chartDrawing" xmlns:c15="http://schemas.microsoft.com/office/drawing/2012/chart" xmlns:cs="http://schemas.microsoft.com/office/drawing/2012/chartStyle" xmlns:ns43="http://www.w3.org/1998/Math/MathML" xmlns:ns44="http://www.w3.org/2003/InkML" xmlns:a13cmd="http://schemas.microsoft.com/office/drawing/2013/main/command" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart" xmlns:dgm1611="http://schemas.microsoft.com/office/drawing/2016/11/diagram" xmlns:c16r3="http://schemas.microsoft.com/office/drawing/2017/03/chart" xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d" xmlns:an18="http://schemas.microsoft.com/office/drawing/2018/animation" xmlns:anam3d="http://schemas.microsoft.com/office/drawing/2018/animation/model3d" xmlns:iact="http://schemas.microsoft.com/office/powerpoint/2014/inkAction" xmlns:thm15="http://schemas.microsoft.com/office/thememl/2012/main" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:cei="http://schemas.microsoft.com/office/word/2026/wordml/cei" xmlns:wetp="http://schemas.microsoft.com/office/webextensions/taskpanes/2010/11" xmlns:we="http://schemas.microsoft.com/office/webextensions/webextension/2010/11" xmlns:comp="http://schemas.openxmlformats.org/drawingml/2006/compatibility" xmlns:lc="http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas" xmlns:dgm14="http://schemas.microsoft.com/office/drawing/2010/diagram" xmlns:a15="http://schemas.microsoft.com/office/drawing/2012/main" xmlns:pic14="http://schemas.microsoft.com/office/drawing/2010/picture" xmlns:c16ac="http://schemas.microsoft.com/office/drawing/2014/chart/ac" xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" xmlns:a1611="http://schemas.microsoft.com/office/drawing/2016/11/main" xmlns:dgm1612="http://schemas.microsoft.com/office/drawing/2016/12/diagram" xmlns:a16svg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" xmlns:a18hc="http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor" xmlns:wp15="http://schemas.microsoft.com/office/word/2012/wordprocessingDrawing">
+    <w:body><!-- Created by docx4j 17.3.5-SNAPSHOT (Apache licensed) using REFERENCE JAXB in Arch Linux Java 21.0.12 on Linux -->
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Title"/>
+            </w:pPr>
+            <w:r>
+                <w:t>Date forms probe (CR-067 D12)</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">Three stored forms: a date only (2024-02-03), a local time with no offset (2025-06-07T08:09:10), a UTC time (2025-01-02T03:04:05Z). Each in a core property, a revision and a bound date control.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+            </w:pPr>
+            <w:r>
+                <w:t>Part 1: core properties (Ctrl+A, F9 first)</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">D01_CREATEDATE_DATEONLY = </w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="begin"/>
+            </w:r>
+            <w:r>
+                <w:instrText xml:space="preserve"> CREATEDATE \@ "yyyy-MM-dd HH:mm:ss" </w:instrText>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="separate"/>
+            </w:r>
+            <w:r>
+                <w:t>OLD</w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="end"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">D02_SAVEDATE_LOCAL = </w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="begin"/>
+            </w:r>
+            <w:r>
+                <w:instrText xml:space="preserve"> SAVEDATE \@ "yyyy-MM-dd HH:mm:ss" </w:instrText>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="separate"/>
+            </w:r>
+            <w:r>
+                <w:t>OLD</w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="end"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">D03_PRINTDATE_UTC = </w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="begin"/>
+            </w:r>
+            <w:r>
+                <w:instrText xml:space="preserve"> PRINTDATE \@ "yyyy-MM-dd HH:mm:ss" </w:instrText>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="separate"/>
+            </w:r>
+            <w:r>
+                <w:t>OLD</w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="end"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">D04_CREATEDATE_DEFAULT = </w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="begin"/>
+            </w:r>
+            <w:r>
+                <w:instrText xml:space="preserve"> CREATEDATE </w:instrText>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="separate"/>
+            </w:r>
+            <w:r>
+                <w:t>OLD</w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="end"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">D05_SAVEDATE_DEFAULT = </w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="begin"/>
+            </w:r>
+            <w:r>
+                <w:instrText xml:space="preserve"> SAVEDATE </w:instrText>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="separate"/>
+            </w:r>
+            <w:r>
+                <w:t>OLD</w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="end"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">D06_PRINTDATE_DEFAULT = </w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="begin"/>
+            </w:r>
+            <w:r>
+                <w:instrText xml:space="preserve"> PRINTDATE </w:instrText>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="separate"/>
+            </w:r>
+            <w:r>
+                <w:t>OLD</w:t>
+            </w:r>
+            <w:r>
+                <w:fldChar w:fldCharType="end"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+            </w:pPr>
+            <w:r>
+                <w:t>Part 2: revisions (hover each insertion, or open the Reviewing Pane; note the date and time Word shows)</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">R01 date only: </w:t>
+            </w:r>
+            <w:ins w:author="Probe" w:date="2024-02-03" w:id="101">
+                <w:r>
+                    <w:t>INSERTED_R01</w:t>
+                </w:r>
+            </w:ins>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">R02 local, no offset: </w:t>
+            </w:r>
+            <w:ins w:author="Probe" w:date="2025-06-07T08:09:10" w:id="102">
+                <w:r>
+                    <w:t>INSERTED_R02</w:t>
+                </w:r>
+            </w:ins>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">R03 UTC: </w:t>
+            </w:r>
+            <w:ins w:author="Probe" w:date="2025-01-02T03:04:05Z" w:id="103">
+                <w:r>
+                    <w:t>INSERTED_R03</w:t>
+                </w:r>
+            </w:ins>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+            </w:pPr>
+            <w:r>
+                <w:t>Part 3: date controls (click each; note the date and time it shows and what the picker has selected)</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">B01_DATEONLY = </w:t>
+            </w:r>
+            <w:sdt>
+                <w:sdtPr>
+                    <w:id w:val="201"/>
+                    <w:date w:fullDate="2024-02-03">
+                        <w:dateFormat w:val="yyyy-MM-dd HH:mm"/>
+                        <w:lid w:val="en-US"/>
+                        <w:storeMappedDataAs w:val="dateTime"/>
+                        <w:calendar w:val="gregorian"/>
+                    </w:date>
+                </w:sdtPr>
+                <w:sdtContent>
+                    <w:r>
+                        <w:t>2024-02-03</w:t>
+                    </w:r>
+                </w:sdtContent>
+            </w:sdt>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">B02_LOCAL = </w:t>
+            </w:r>
+            <w:sdt>
+                <w:sdtPr>
+                    <w:id w:val="202"/>
+                    <w:date w:fullDate="2025-06-07T08:09:10">
+                        <w:dateFormat w:val="yyyy-MM-dd HH:mm"/>
+                        <w:lid w:val="en-US"/>
+                        <w:storeMappedDataAs w:val="dateTime"/>
+                        <w:calendar w:val="gregorian"/>
+                    </w:date>
+                </w:sdtPr>
+                <w:sdtContent>
+                    <w:r>
+                        <w:t>2025-06-07T08:09:10</w:t>
+                    </w:r>
+                </w:sdtContent>
+            </w:sdt>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t xml:space="preserve">B03_UTC = </w:t>
+            </w:r>
+            <w:sdt>
+                <w:sdtPr>
+                    <w:id w:val="203"/>
+                    <w:date w:fullDate="2025-01-02T03:04:05Z">
+                        <w:dateFormat w:val="yyyy-MM-dd HH:mm"/>
+                        <w:lid w:val="en-US"/>
+                        <w:storeMappedDataAs w:val="dateTime"/>
+                        <w:calendar w:val="gregorian"/>
+                    </w:date>
+                </w:sdtPr>
+                <w:sdtContent>
+                    <w:r>
+                        <w:t>2025-01-02T03:04:05Z</w:t>
+                    </w:r>
+                </w:sdtContent>
+            </w:sdt>
+        </w:p>
+        <w:sectPr>
+            <w:pgSz w:w="12240" w:h="15840" w:code="1"/>
+            <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>
+        </w:sectPr>
+    </w:body>
+</w:document>

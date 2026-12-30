@@ -32,12 +32,12 @@ anything needing parts or relationships belongs there.
 npm ci              # typescript, esbuild, @xmldom/xmldom and the @docx4j/jsonix runtime, as locked in package-lock.json (committed)
 npm run build       # tsc -p tsconfig.build.json: src/ -> dist/ (index, helpers/wml, builders/wml: .mjs and .d.mts)
 npm run typecheck   # tsc --strict, noEmit, over modules/*.d.ts, modules/*.d.mts, src/, test/*.ts
-npm test            # build, the nodenext consumer check, then test/smoke.mjs, fidelity.mjs, word365.mjs, word365-integers.mjs, word365-ranges.mjs, word365-understood.mjs, word365-repeated.mjs, word365-measures.mjs, word365-iso.mjs, bundle.mjs
+npm test            # build, the nodenext consumer check, then test/smoke.mjs, fidelity.mjs, word365.mjs, word365-integers.mjs, word365-ranges.mjs, word365-understood.mjs, word365-repeated.mjs, word365-measures.mjs, word365-iso.mjs, word365-dates.mjs, bundle.mjs
 node test/smoke.mjs # the single runtime test, when dist/ is already built
 npm pack --dry-run  # ships dist/, modules/, LICENSE, NOTICE, README.md, package.json only
 ```
 
-`@xmldom/xmldom` is declared although `@docx4j/jsonix` brings it: eight tests import it, and installing a jsonix
+`@xmldom/xmldom` is declared although `@docx4j/jsonix` brings it: nine tests import it, and installing a jsonix
 checkout with `npm install --no-save` (jsonix's downstream check) prunes a package nothing here declares.
 
 `test/lib/marshal-hashes.mjs` hashes the marshalled output of every fidelity part for the build
@@ -61,7 +61,7 @@ take `mc:Choice` branches, so it sees what the smoke cannot. 0.1.5 (2026-09-20) 
 that check and regressed every pptx/xlsx with an equation in a text body (`a14:m` admitted, `a:rPr`
 unknown to OMML's `CT_R`), while core-ts 0.1.0's `^0.1.1` range pulled it into fresh installs.
 
-There are twelve tests and no test framework:
+There are thirteen tests and no test framework:
 
 - `test/smoke.mjs` (runtime, plain `node:assert`) unmarshals `test/fixtures/document.xml` through the facade and checks `TYPE_NAME`,
   `PARENT`, `deepCopy` (children re-linked, the copy's own `PARENT` unset), a marshal round trip, the
@@ -86,7 +86,7 @@ There are twelve tests and no test framework:
   CR-013's block checks `readRunOptions`' highlight and colour readings, `wordColor`, the table's 140
   names (held to docx4j's `WordColorValues` when `../docx4j` is checked out), and the facade's
   `onInvalidValue`: refused booleans on, refused enumeration values dropped, `w:u`'s on/off words
-  `none`, the scope (w14's `CT_OnOff`; DrawingML and other simple types still fail), every facade
+  `none`, the scope (w14's `CT_OnOff`; DrawingML still fails), every facade
   unmarshal, the `onWordReading` record and a caller's own callback taking precedence. Its phase C
   block writes docx4j's `ColourNormalFormTest` synthetic cases the same (a theme colour, revisions'
   and a paragraph mark's former properties) and adds a style, the document defaults, a border, a
@@ -149,6 +149,9 @@ There are twelve tests and no test framework:
   CR-027's block reads and writes ISO's password attributes on both elements, `w:cnfStyle`'s twelve as spelled with no `w:val`
   and beside one that disagrees, and a level's custom format in Word's `mc:AlternateContent` (both branches typed, their `PARENT`,
   what `mcBranchOf` gives) and bare, with `bahtText` and `dollarText`; a `w:numFmt` value no edition has is still reported and left out.
+  CR-028's block reads docx4j's date probe (`test/fixtures/cr067-dates/`) against Word's save, and 25 malformed forms in each of the five
+  `xsd:dateTime` attributes, held to the context: what a save writes, the record, a `deepCopy`, the fields held for a date there isn't,
+  another mapping's date still refused, and a caller's own callback.
 - `test/readme-examples.ts` (compile-only, via `typecheck`) holds the README snippets against
   minimal Office JS stubs. Change a README example and this file together.
 - `test/fidelity.mjs` (runtime, CR-004 phases A and B) unmarshals and marshals **341 parts** Office 365
@@ -239,6 +242,10 @@ There are twelve tests and no test framework:
   password. Each must read with nothing reported and save canonically equal, and the model must hold what the DOM says: the
   passwords' bytes, 176 `w:cnfStyle` as spelled, and 77 levels in 8 custom formats, each in the branch `mcBranchOf` selects. No
   fidelity part has any of these forms.
+- `test/word365-dates.mjs` (runtime, CR-028) reads 35 probes of this package's two rounds of malformed dates
+  (`test/fixtures/malformed-dates-probe/`, each part beside Word's save, a `manifest.json` of SHA-256s the test checks). Read and written
+  again, every date must be the one Word's save has, to the minute: 19 malformed ones read, 14 left out where Word reads nothing (its save
+  has 1900-01-01), a good one, and a `w:ins` with none. The rounds' date controls aren't there: Word saves `w:fullDate` from the text.
 - `test/bundle.mjs` (runtime, CR-005) bundles an `import` consumer and a `require()` consumer with
   esbuild, so a bundle takes the registry's mappings and no more; its ESM consumer reads and writes
   `o:gfxdata` in strict mode (base64Binary, jsonix 3.4.2).
@@ -466,6 +473,18 @@ added to `wml.xsd`, each lost by a save up to 0.10.0:
   branches stay DOM.
 - **A level in Word's form has no `numFmt`.** `mcBranchOf(lvl.alternateContent)` gives Word's branch. Numbering it is core-ts's.
 - **The gate:** every fidelity hash identical, and 271 of 271 parts of docx4j's rounds saved whole, where 0.10.0 changes 46.
+
+CR-028 (implemented 2026-12-30, D1 (a) decided by Jason; not released) reads a date `xsd:dateTime` refuses as Word 365 does, in the five
+date attributes of Word's own mappings (`w:date` on `CTTrackChange` and `CTMoveBookmark`, both `dateUtc`s, `w:fullDate`). Up to 0.11.0 one
+such date failed its whole part; Word refuses no document for one.
+- **The reading:** in `wordInvalidValue` (`wordDateText`), the shapes Word's two rounds measured. `2024-02-03` is midnight with no zone,
+  `2024-02` and `2024` the first day, an unpadded month stops at the year, and seconds may be missing. `+0500` is kept as `+05:00`.
+- **A date there isn't** (30 February, month 13, hour 24) is a plain object with a calendar's fields (`impossibleDate`), since the
+  runtime's class refuses it, and is saved as written, as Word saves it. Where Word reads nothing the attribute is absent.
+- **`w:fullDate` is by the same rule, unmeasured:** Word's save takes it from the control's text, whatever the attribute says.
+- **The record** is `'value.kept.invalid'`, with the date as text. A calendar's unset fields are `NaN`, so test `timezone` with
+  `Number.isNaN`, not against `undefined`.
+- **The gate:** every fidelity hash identical to 0.11.0's, 17 mutants caught.
 
 ## What the declarations promise
 

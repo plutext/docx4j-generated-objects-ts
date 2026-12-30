@@ -252,8 +252,8 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
   `" false"`, `""`) is on, since Word reads only exactly `false`, `off` and `0` as off; it is saved
   `true`. A value outside an enumeration (`w:u="Single"`, `w:vertAlign="bogus"`) is dropped, so the
   attribute is absent and a style's value shows through, as in Word; but `w:u`'s `true`, `false`,
-  `on`, `off`, `1` and `0` read as `none`, as Word reads them. Any other refused value, and every
-  value of every other mapping (DrawingML, VML, SpreadsheetML, ...), fails the part as before.
+  `on`, `off`, `1` and `0` read as `none`, as Word reads them. Integers and dates have rules of their own, below. A
+  refused value of any other mapping (DrawingML, VML, SpreadsheetML, ...) fails the part as before.
   `onWordReading`, an unmarshal option, is told of each value so read, for a caller's warnings; a
   caller's own `onInvalidValue` replaces the facade's, and `wordInvalidValue` is exported to
   compose with. `readRunOptions` reads a `w:highlight` outside `ST_HighlightColor` as none, and
@@ -295,6 +295,14 @@ are the documented ones; the snippets are compile-checked against minimal stubs 
   the type `dxa` or `pct`, whatever `w:type` said. `onWordReading` receives each as `'value.universal'` or
   `'value.percentage'`; a form Word refuses (`10MM`, `10px`, `50 %`) is still `'value.refused'`. A save writes the
   integers, as Word's does. The rules are docx4j 17.3.8's, from five Word rounds.
+- **A malformed date** (CR-028): Word opens a document whatever its dates say, and up to 0.11.0 one date `xsd:dateTime`
+  refuses, on a tracked change, a comment or a date control, failed the whole part here. The facade reads what Word 365
+  reads: `2024-02-03` is that midnight, `2024-02` and `2024` the first of the month or the year, `2024-02-03T10:11Z` has
+  no seconds. A date there isn't (`2024-02-30T10:11:12Z`, hour 24) is held, and saved, as written, as Word does; check
+  one before making a `Date` of it. Where Word reads nothing (`""`, LibreOffice's `0-00-00T00:00:00Z`), it saves
+  1 January 1900; the facade leaves the date out. `onWordReading` receives each as `'value.kept.invalid'`, with the date
+  as text. An unset `timezone` is `NaN`, not `undefined`. A date control's `w:fullDate` is read by the same rule, but
+  Word's own save takes it from the control's text, so change both together.
 - **A misplaced child** (CR-017): a run straight in a cell, a table in a paragraph, a string in a run. Word
   refuses most such files outright and repairs the rest silently (core-ts's check 72). TypeScript's
   declarations refuse each at compile time, but a JavaScript caller, a cast or a mismatched `{ name, value }`
